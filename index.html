@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" id="metaVp">
 <title>PDFly Tools | Image, PDF & Smart Utilities</title>
 <meta name="description" content="PDFly Tools is a fast suite for image editing, PDF formatting and smart digital utilities.">
 <meta name="keywords" content="PDF Tools, Image Editor, Password Generator, Format Converter, Web Tools">
@@ -28,6 +28,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+<script>
+/* Device mode before first paint: framed preview flag + saved Desktop mode on phones */
+(function(){
+  try{
+    var de = document.documentElement;
+    if(window.self !== window.top && /[?&]frame=1/.test(location.search)) de.classList.add('in-frame');
+    var phone = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) <= 820;
+    if(phone && JSON.parse(localStorage.getItem('pdfly-mode') || '""') === 'desktop' && !de.classList.contains('in-frame')){
+      document.getElementById('metaVp').setAttribute('content', 'width=1200');
+      de.classList.add('force-desktop');
+    }
+  }catch(e){}
+})();
+</script>
 <script>
 /* Theme before first paint: saved choice, otherwise the device setting */
 (function(){
@@ -88,6 +102,7 @@ h1,h2,h3{font-weight:700;letter-spacing:-.025em}
 .top.scrolled{background:var(--bg);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(1.5) blur(1rem);backdrop-filter:saturate(1.5) blur(1rem);border-bottom-color:var(--line)}
 .top .wrap{height:var(--bar);display:flex;align-items:center;justify-content:space-between;gap:0.75rem}
 .brand{display:flex;align-items:center;gap:0.625rem;font-weight:800;font-size:1.2rem;letter-spacing:-.045em;transition:color .3s}
+.top .brand{font-size:1rem;gap:.5rem;flex:none}
 .brand svg.lg{width:2.125rem;height:2.125rem;display:block;transition:transform .5s var(--ease)}
 .brand:hover svg.lg{transform:rotate(-8deg) scale(1.06)}
 .brand i{font-style:normal;color:var(--blue);transition:color .3s}
@@ -445,6 +460,58 @@ html{font-size:100%}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
   .ln>span{transform:none}.rv{opacity:1;transform:none}.fw{opacity:1}.plane{display:none}
 }
+
+/* ================= SARKARI HUB BUTTON + DEVICE MODE SWITCH ================= */
+.modes{display:inline-flex;align-items:center;gap:2px;height:2.625rem;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card);transition:background .25s,border-color .25s}
+.top:not(.scrolled) .modes{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.38);color:#fff;-webkit-backdrop-filter:blur(.5rem);backdrop-filter:blur(.5rem)}
+.modes button{height:100%;min-width:2.2rem;padding:0 .6rem;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;font-size:.8rem;font-weight:700;color:var(--mut);transition:background .25s,color .25s,transform .25s var(--ease)}
+.top:not(.scrolled) .modes button{color:rgba(255,255,255,.85)}
+.modes button .ic{font-size:1.05rem}
+.modes button .tx2{display:none}
+@media (min-width:1100px){.modes button.on .tx2{display:inline}}
+.modes button.on{background:var(--blue);color:#fff;box-shadow:0 .25rem .75rem -.25rem rgba(36,87,245,.7)}
+.top:not(.scrolled) .modes button.on{background:#fff;color:#1B49D6}
+.modes button:active{transform:scale(.92)}
+@media (max-width:479px){
+  .top .brand{font-size:.92rem;gap:.4rem}
+  .top .brand svg.lg{width:1.9rem;height:1.9rem}
+  #palBtn{display:none}
+  .actions{gap:.35rem}
+  .modes button{min-width:2rem;padding:0 .5rem}
+}
+html.in-frame .modes{display:inline-flex}
+
+html.force-desktop body{min-width:1200px}
+
+/* phone preview (Mobile mode on desktop screens) */
+#phoneView{position:fixed;inset:0;z-index:7000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1rem;background:rgba(7,10,22,.78);-webkit-backdrop-filter:blur(1rem);backdrop-filter:blur(1rem)}
+#phoneView.show{display:flex;animation:fadeIn .35s var(--ease)}
+@keyframes fadeIn{from{opacity:0}}
+.pv-bar{display:flex;align-items:center;gap:.75rem;color:#fff;font-size:.88rem;font-weight:600}
+.pv-bar span{opacity:.8}
+.pv-bar button{height:2.5rem;padding:0 1.1rem;border-radius:999px;background:#fff;color:#0F1419;font-weight:700;font-size:.85rem;display:inline-flex;align-items:center;gap:.45rem}
+.ph{position:relative;width:25.625rem;max-width:100%;height:min(52.75rem,calc(100vh - 7.5rem));height:min(52.75rem,calc(100dvh - 7.5rem));border-radius:2.75rem;border:.65rem solid #0F1419;background:#0F1419;box-shadow:0 0 0 2px #2b3140,0 3rem 6rem -1.5rem rgba(0,0,0,.8);overflow:hidden;animation:phIn .6s var(--ease)}
+@keyframes phIn{from{transform:translateY(2rem) scale(.96);opacity:0}}
+.ph::before{content:'';position:absolute;top:.45rem;left:50%;width:5.5rem;height:1.45rem;border-radius:999px;background:#0F1419;transform:translateX(-50%);z-index:3;pointer-events:none}
+.ph iframe{width:100%;height:100%;border:0;border-radius:2.1rem;background:var(--bg);display:block}
+
+/* ================= SARKARI HUB LINK (single button) ================= */
+.hub-strip{position:relative;z-index:2;margin-top:calc(-1 * clamp(2.25rem,6vw,4.25rem));padding-bottom:clamp(1.25rem,3vw,2rem)}
+.hub-link{display:flex;align-items:center;gap:.9rem;max-width:38rem;margin-inline:auto;padding:.8rem .8rem .8rem .85rem;border-radius:1.25rem;background:var(--card);border:1px solid var(--line);box-shadow:0 1.5rem 2.5rem -1.75rem rgba(27,73,214,.55);transition:transform .35s var(--ease),border-color .25s,box-shadow .3s}
+.hub-link .hl-ico{width:3rem;height:3rem;flex:none;display:grid;place-items:center;border-radius:.95rem;background:var(--blue);color:#fff;font-size:1.3rem;transition:transform .45s var(--ease)}
+.hub-link .hl-tx{flex:1;min-width:0;line-height:1.25}
+.hub-link .hl-tx b{display:block;font-size:1.05rem;font-weight:700;letter-spacing:-.025em}
+.hub-link .hl-tx small{display:block;margin-top:.1rem;font-size:.82rem;color:var(--mut);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hub-link .hl-go{flex:none;display:inline-flex;align-items:center;gap:.5rem;height:2.5rem;padding:0 .5rem 0 .95rem;border-radius:999px;background:rgba(36,87,245,.1);color:var(--blue);font-weight:700;font-size:.85rem;transition:background .25s,color .25s}
+[data-theme="dark"] .hub-link .hl-go{background:rgba(91,131,255,.16)}
+.hub-link .hl-go i{width:1.6rem;height:1.6rem;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-style:normal;font-size:.85rem;transition:transform .35s var(--ease)}
+@media (hover:hover){
+  .hub-link:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 1.75rem 2.75rem -1.75rem rgba(27,73,214,.7)}
+  .hub-link:hover .hl-ico{transform:rotate(-6deg) scale(1.05)}
+  .hub-link:hover .hl-go i{transform:translateX(3px)}
+}
+.hub-link:active{transform:scale(.98)}
+@media (max-width:479px){.hub-link .hl-go span{display:none}.hub-link .hl-go{padding:0 .4rem}.hub-link .hl-tx small{white-space:normal}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"PDFly Tools","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","description":"Free image tools, PDF tools and smart utilities that run in your browser.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"creator":{"@type":"Person","name":"GT Rao"}}
@@ -512,7 +579,11 @@ html{font-size:100%}
 <symbol id="i-spell" viewBox="0 0 24 24"><path d="M3 16 7 5l4 11M4.4 12h5.2M14 17l3 3 5-6"/></symbol>
 <symbol id="i-addr" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.5 17c.6-2 2-3 3.5-3s2.9 1 3.5 3M15 9h3M15 13h3"/></symbol>
 <symbol id="i-dropper" viewBox="0 0 24 24"><path d="m15 4 5 5-3 3-5-5zM12 7 4 15v5h5l8-8"/></symbol>
-<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.8"/><path d="M10.5 18.5h3"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="12.5" rx="2.2"/><path d="M8.5 20.5h7M12 16.5v4"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></symbol>
+<symbol id="i-idcard" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M5.8 16c.6-1.6 1.7-2.3 3.2-2.3s2.6.7 3.2 2.3M15 10h3M15 14h3"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4M12 13v4M8.5 20h7M10 17h4"/></symbol>
 </defs></svg>
 
 <div id="progress"></div>
@@ -529,7 +600,10 @@ html{font-size:100%}
     <div class="actions">
       <button class="sq" id="palBtn" type="button" aria-label="Search all tools"><svg class="ic"><use href="#i-search"/></svg><span class="tx">Search</span><kbd>Ctrl K</kbd></button>
       <button class="sq" id="themeBtn" type="button" aria-label="Switch light or dark theme"><svg class="ic" id="themeIcon"><use href="#i-moon"/></svg></button>
-      <button class="sq menu-btn" id="menuBtn" type="button" aria-label="Open menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <div class="modes" id="modes" role="group" aria-label="Device mode">
+        <button type="button" id="modeMobile" data-mode="mobile" aria-pressed="false" aria-label="Mobile mode"><svg class="ic"><use href="#i-phone"/></svg><span class="tx2">Mobile</span></button>
+        <button type="button" id="modeDesktop" data-mode="desktop" aria-pressed="false" aria-label="Desktop mode"><svg class="ic"><use href="#i-monitor"/></svg><span class="tx2">Desktop</span></button>
+      </div>
     </div>
   </div>
 </header>
@@ -567,6 +641,16 @@ html{font-size:100%}
     </div>
   </div>
 </section>
+
+<div class="hub-strip">
+  <div class="wrap">
+    <a class="hub-link rv" id="hubLink" href="https://gtrao2026.github.io/Sarkari-hub/#all" target="_blank" rel="noopener noreferrer" aria-label="Open Sarkari Hub: jobs, admit card and results">
+      <span class="hl-ico"><svg class="ic"><use href="#i-briefcase"/></svg></span>
+      <span class="hl-tx"><b>Sarkari Hub</b><small>Jobs, Admit Card, Results and all updates</small></span>
+      <span class="hl-go"><span>Open</span><i><svg class="ic"><use href="#i-arrow"/></svg></i></span>
+    </a>
+  </div>
+</div>
 
 <div class="tools-area">
 <div class="filters" id="filters">
@@ -731,18 +815,7 @@ html{font-size:100%}
   <div class="pal-foot"><span><kbd>Up</kbd><kbd>Down</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
 </div></div>
 
-<div class="drawer" id="drawer" aria-hidden="true"><div class="d-bk" id="dBk"></div>
-  <div class="d-pn" role="dialog" aria-label="Menu">
-    <div class="d-top"><a class="brand" href="./"><svg class="lg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#2457F5"/><path d="M19 11h17l10 10v32H19z" fill="#fff"/><path d="M36 11l10 10H36z" fill="#BFD0FF"/><rect x="24" y="28" width="17" height="2.8" rx=".4" fill="#2457F5"/><rect x="24" y="34" width="17" height="2.8" rx=".4" fill="#2457F5"/><rect x="24" y="40" width="11" height="2.8" rx=".4" fill="#2457F5"/><circle cx="45" cy="45" r="8.5" fill="#0F1419"/><path d="M46.5 38.8l-4.7 6.6H45l-1.4 5.8 5-6.8h-3.3z" fill="#fff"/></svg><span>PDFly<i>Tools</i></span></a><button class="sq" id="dClose" type="button" aria-label="Close menu"><svg class="ic"><use href="#i-x"/></svg></button></div>
-    <nav>
-      <a href="#tools" data-jump="tools">Tools<svg class="ic"><use href="#i-arrow"/></svg></a>
-      <a href="#usecases">Use cases<svg class="ic"><use href="#i-arrow"/></svg></a>
-      <a href="#how">How it works<svg class="ic"><use href="#i-arrow"/></svg></a>
-      <a href="#faq">FAQ<svg class="ic"><use href="#i-arrow"/></svg></a>
-    </nav>
-    <button class="btn" id="dSearch" type="button"><svg class="ic"><use href="#i-search"/></svg>Search tools</button>
-  </div>
-</div>
+<div id="phoneView" aria-hidden="true"><div class="pv-bar"><span>Mobile mode preview</span><button type="button" id="pvExit"><svg class="ic"><use href="#i-monitor"/></svg>Back to Desktop mode</button></div><div class="ph"><iframe id="phFrame" title="Mobile mode preview" loading="lazy"></iframe></div></div>
 
 <div class="cookie" id="cookie" role="dialog" aria-label="Storage notice"><p>We save your theme, favorites and recent tools on this device. See our Cookies Policy for details.</p><div class="row"><button class="ok" id="cookieOk" type="button">Got it</button><button id="cookieMore" type="button">Details</button></div></div>
 
@@ -976,7 +1049,7 @@ document.addEventListener('keydown', function(e){
   var typing = /input|textarea/i.test(tag);
   if(e.key === '/' && !typing){ e.preventDefault(); focusSearch(); }
   if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){ e.preventDefault(); openPalette(); }
-  if(e.key === 'Escape'){ closeModals(); closeDrawer(); }
+  if(e.key === 'Escape'){ closeModals(); closeModeView(); }
 });
 
 /* ================= OPEN A TOOL ================= */
@@ -1067,6 +1140,8 @@ window.addEventListener('online', function(){ toast('Back online', 'wifi', 1800)
 /* ================= COMMAND PALETTE ================= */
 var palSel = 0, palItems = [];
 var PAL_ACTIONS = [
+  {n:'Mobile mode', d:'Preview the site in a phone layout', i:'phone', run:function(){ setMode('mobile'); }},
+  {n:'Desktop mode', d:'Switch to the full desktop layout', i:'monitor', run:function(){ setMode('desktop'); }},
   {n:'Toggle dark mode', d:'Switch between light and dark', i:'moon', run:function(){ $('#themeBtn').click(); }},
   {n:'Share PDFly Tools', d:'Send the link to a friend', i:'send', run:function(){ shareSite(); }},
   {n:'Contact us', d:'Send a message', i:'mail', run:function(){ openModal('contactModal'); }},
@@ -1111,7 +1186,7 @@ function palRun(i){
   if(it.t) openTool(it.t.s); else setTimeout(it.a.run, 120);
 }
 function openPalette(){
-  closeDrawer(); palSel = 0; $('#palQ').value = '';
+  palSel = 0; $('#palQ').value = '';
   openModal('palModal'); palRender();
   setTimeout(function(){ $('#palQ').focus(); }, 60);
 }
@@ -1129,15 +1204,51 @@ $('#palList').addEventListener('mousemove', function(e){
 $('#palBtn').addEventListener('click', openPalette);
 $('#ann').addEventListener('click', openPalette);
 
-/* ================= MOBILE MENU ================= */
-function openDrawer(){ $('#drawer').classList.add('open'); $('#drawer').setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; }
-function closeDrawer(){ var d = $('#drawer'); if(!d.classList.contains('open')) return; d.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
-$('#menuBtn').addEventListener('click', openDrawer);
-$('#dClose').addEventListener('click', closeDrawer);
-$('#dBk').addEventListener('click', closeDrawer);
-$('#dSearch').addEventListener('click', openPalette);
-$$('#drawer nav a').forEach(function(a){ a.addEventListener('click', closeDrawer); });
-$$('[data-jump="tools"]').forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); closeDrawer(); scrollToTools(); }); });
+/* ================= DEVICE MODE (Mobile / Desktop) ================= */
+var IN_FRAME = document.documentElement.classList.contains('in-frame');
+var IS_PHONE = false;
+try{ IS_PHONE = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) <= 820; }catch(e){}
+var curMode = IN_FRAME ? 'mobile' : (IS_PHONE && store.get('pdfly-mode', '') === 'desktop' ? 'desktop' : (IS_PHONE ? 'mobile' : 'desktop'));
+function paintModes(){
+  $$('#modes button').forEach(function(b){ var on = b.dataset.mode === curMode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+}
+function openModeView(){
+  var pv = $('#phoneView'), fr = $('#phFrame');
+  if(!fr.getAttribute('src')){ fr.setAttribute('src', location.pathname + '?frame=1' + location.hash); }
+  pv.classList.add('show'); pv.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+}
+function closeModeView(){
+  var pv = $('#phoneView'); if(!pv || !pv.classList.contains('show')) return;
+  pv.classList.remove('show'); pv.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
+  curMode = 'desktop'; paintModes();
+}
+function setMode(m){
+  if(IN_FRAME){
+    if(m === 'desktop'){ try{ parent.postMessage({pdflyMode:'desktop'}, '*'); }catch(e){} }
+    return;
+  }
+  if(m === curMode && !(m === 'mobile' && !IS_PHONE)) return;
+  if(IS_PHONE){
+    curMode = m; store.set('pdfly-mode', m);
+    document.getElementById('metaVp').setAttribute('content', m === 'desktop' ? 'width=1200' : 'width=device-width, initial-scale=1, viewport-fit=cover');
+    document.documentElement.classList.toggle('force-desktop', m === 'desktop');
+    toast(m === 'desktop' ? 'Desktop mode on' : 'Mobile mode on', m === 'desktop' ? 'monitor' : 'phone', 1800);
+  } else if(m === 'mobile'){
+    curMode = 'mobile'; openModeView();
+    toast('Mobile mode on', 'phone', 1600);
+  } else {
+    closeModeView(); toast('Desktop mode on', 'monitor', 1600);
+  }
+  paintModes();
+}
+$$('#modes button').forEach(function(b){ b.addEventListener('click', function(){ setMode(b.dataset.mode); }); });
+$('#pvExit').addEventListener('click', closeModeView);
+$('#phoneView').addEventListener('click', function(e){ if(e.target === this) closeModeView(); });
+window.addEventListener('message', function(e){
+  if(e.data && e.data.pdflyMode === 'desktop' && e.source === $('#phFrame').contentWindow) closeModeView();
+});
+$$('[data-jump="tools"]').forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); scrollToTools(); }); });
+paintModes();
 
 /* ================= SHARE / CONTACT FORM / COOKIE NOTICE ================= */
 function shareSite(){

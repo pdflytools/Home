@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PDFly Tools | Image, PDF & Smart Utilities</title>
+<meta name="description" content="PDFly Tools is a fast suite for image editing, PDF formatting and smart digital utilities.">
+<meta name="keywords" content="PDF Tools, Image Editor, Password Generator, Format Converter, Web Tools">
+<meta name="author" content="GT Rao">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PDFly Tools">
+<meta property="og:title" content="PDFly Tools | Image, PDF & Smart Utilities">
+<meta property="og:description" content="Free tools to edit images, format PDFs and use everyday utilities. No account needed.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#1B49D6" id="metaTheme">
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PDFly">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script>
+/* Theme before first paint: saved choice, otherwise the device setting */
+(function(){
+  try{
+    var s = localStorage.getItem('pdfly-theme');
+    var dark = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if(dark) document.documentElement.setAttribute('data-theme','dark');
+  }catch(e){}
+})();
+</script>
+
+<style>
+/* ================= TOKENS (flat colours, no gradients) ================= */
+:root{
+  --bg:#FFFFFF; --bg2:#F4F6F9; --card:#FFFFFF;
+  --ink:#0F1419; --mut:#586070; --faint:#8A93A3; --line:#E2E5EA;
+  --blue:#2457F5; --violet:#7A3FF2; --green:#0E9F6E; --amber:#E8A317;
+  --hero:#EAF0FF; --blob:#D3DEFF; --dots:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='2' cy='2' r='1.3' fill='%232457F5' fill-opacity='.16'/%3E%3C/svg%3E");
+  --foot:#0F1419;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --bar:4.125rem;
+  --font:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#0B0D10; --bg2:#12151A; --card:#12151A;
+  --ink:#F2F4F7; --mut:#A3ABB8; --faint:#6F7886; --line:#232830;
+  --blue:#5B83FF; --violet:#9D74FF; --green:#2DC48D; --amber:#F0B73C;
+  --hero:#0E1326; --blob:#1A2348; --dots:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='2' cy='2' r='1.3' fill='%23ffffff' fill-opacity='.12'/%3E%3C/svg%3E");
+  --foot:#0B0D10;
+}
+.c-image{--ac:var(--blue);--soft:rgba(36,87,245,.10)}
+.c-pdf{--ac:var(--violet);--soft:rgba(122,63,242,.10)}
+.c-other{--ac:var(--green);--soft:rgba(14,159,110,.11)}
+.c-fav{--ac:var(--amber);--soft:rgba(232,163,23,.15)}
+[data-theme="dark"] .c-image{--soft:rgba(91,131,255,.16)}
+[data-theme="dark"] .c-pdf{--soft:rgba(157,116,255,.16)}
+[data-theme="dark"] .c-other{--soft:rgba(45,196,141,.16)}
+
+/* ================= BASE ================= */
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{min-width:20rem;font-family:var(--font);font-size:1rem;line-height:1.55;background:var(--bg);color:var(--ink);overflow-x:clip;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;transition:background-color .3s,color .3s}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+::selection{background:var(--blue);color:#fff}
+.wrap{width:100%;max-width:85rem;margin:0 auto;padding-inline:clamp(1rem,3.6vw,2.75rem)}
+h1,h2,h3{font-weight:700;letter-spacing:-.025em}
+.ic{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.125em}
+.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#progress{position:fixed;inset:0 auto auto 0;height:3px;width:0;background:var(--blue);z-index:5000}
+
+/* ================= HEADER (transparent over hero, frosted after scroll) ================= */
+:root{--hg:linear-gradient(180deg,#1B49D6 0%,#2F66EE 45%,#6F9BF6 76%,var(--bg) 100%)}
+[data-theme="dark"]{--hg:linear-gradient(180deg,#1C3586 0%,#16286A 50%,#0F1A45 78%,var(--bg) 100%)}
+.top{position:sticky;top:0;z-index:1000;background:transparent;border-bottom:1px solid transparent;padding-top:env(safe-area-inset-top,0px);transition:background-color .3s,border-color .3s,backdrop-filter .3s}
+.top.scrolled{background:var(--bg);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(1.5) blur(1rem);backdrop-filter:saturate(1.5) blur(1rem);border-bottom-color:var(--line)}
+.top .wrap{height:var(--bar);display:flex;align-items:center;justify-content:space-between;gap:0.75rem}
+.brand{display:flex;align-items:center;gap:0.625rem;font-weight:800;font-size:1.2rem;letter-spacing:-.045em;transition:color .3s}
+.brand svg.lg{width:2.125rem;height:2.125rem;display:block;transition:transform .5s var(--ease)}
+.brand:hover svg.lg{transform:rotate(-8deg) scale(1.06)}
+.brand i{font-style:normal;color:var(--blue);transition:color .3s}
+.actions{display:flex;gap:0.5rem;align-items:center}
+.sq{height:2.625rem;min-width:2.625rem;padding:0 0.9375rem;border:1px solid var(--line);border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;font-weight:600;font-size:.88rem;background:var(--card);transition:background .25s,color .25s,border-color .25s,transform .25s var(--ease)}
+.sq .ic{font-size:1.05rem}
+.sq:active{transform:scale(.94)}
+@media (hover:hover){.sq:hover{border-color:var(--ink);transform:translateY(-1px)}}
+.top:not(.scrolled) .brand{color:#fff}
+.top:not(.scrolled) .brand i{color:#CFE0FF}
+.top:not(.scrolled) .sq{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.38);color:#fff;-webkit-backdrop-filter:blur(0.5rem);backdrop-filter:blur(0.5rem)}
+#installTop{display:none;background:var(--blue);color:#fff;border-color:var(--blue)}
+.top:not(.scrolled) #installTop{background:#fff;color:#1B49D6;border-color:#fff}
+#installTop.show{display:inline-flex}
+#installTop span{display:none}
+@media (min-width:600px){#installTop span{display:inline}}
+#themeIcon{transition:transform .5s var(--ease)}
+@media (hover:hover){#themeBtn:hover #themeIcon{transform:rotate(40deg)}}
+
+/* ================= HERO: blue gradient ================= */
+.hero{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:var(--hg);margin-top:calc(-1 * (var(--bar) + env(safe-area-inset-top,0px)));padding-top:calc(var(--bar) + env(safe-area-inset-top,0px))}
+.hero::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(35rem 23.75rem at 88% 6%,rgba(255,255,255,.30),transparent 70%),radial-gradient(28.75rem 20rem at 4% 34%,rgba(150,190,255,.38),transparent 70%)}
+.hero-in{display:grid;gap:clamp(1.5rem,4vw,2.5rem);align-items:center;padding-block:clamp(1.75rem,5vw,4rem) clamp(4.375rem,11vw,8.75rem)}
+.hero-in>*{min-width:0}
+h1.display{font-size:clamp(2.7rem,8.6vw,5.8rem);line-height:.98;letter-spacing:-.055em;font-weight:800}
+.ln{display:block;overflow:hidden;padding-bottom:.1em}
+.ln>span{display:block;transform:translateY(105%);animation:up .9s var(--ease) .1s forwards}
+.ln:nth-child(2)>span{animation-delay:.22s;color:#CFE0FF}
+@keyframes up{to{transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(1.125rem)}}
+.lead{max-width:46ch;margin-top:1.125rem;color:rgba(255,255,255,.85);font-size:clamp(1rem,2vw,1.18rem);animation:rise .8s var(--ease) .5s backwards}
+.find{margin-top:clamp(1.375rem,3.4vw,2.125rem);max-width:40rem;animation:rise .8s var(--ease) .62s backwards}
+.find label{display:flex;align-items:center;gap:0.75rem;height:4rem;padding:0 0.5rem 0 1.25rem;border-radius:1.25rem;background:var(--card);color:var(--ink);box-shadow:0 1.375rem 2.5rem -1.375rem rgba(6,22,90,.7);transition:box-shadow .25s,transform .3s var(--ease)}
+.find label:focus-within{box-shadow:0 0 0 0.3125rem rgba(255,255,255,.4),0 1.375rem 2.5rem -1.375rem rgba(6,22,90,.7);transform:translateY(-2px)}
+.find .s{color:var(--faint);font-size:1.15rem}
+.find input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:500 1.05rem var(--font);-webkit-appearance:none;appearance:none}
+.find input::-webkit-search-cancel-button{display:none}
+.find input::placeholder{color:var(--faint)}
+.find kbd{display:none;font:600 .72rem var(--font);color:var(--faint);border:1px solid var(--line);border-radius:0.4375rem;padding:3px 0.5625rem}
+.find .clear{display:none;width:2.25rem;height:2.25rem;border-radius:0.625rem;color:var(--faint);place-items:center}
+.find .clear:hover{background:var(--bg2);color:var(--ink)}
+.find.has .clear{display:grid}
+.find.has kbd{display:none!important}
+.btn{height:3rem;padding:0 1.5rem;border-radius:0.875rem;background:#0F1419;color:#fff;font-weight:600;font-size:.95rem;display:inline-flex;align-items:center;gap:0.5rem;transition:background .2s,transform .25s var(--ease),box-shadow .25s}
+.btn:hover{background:#000;box-shadow:0 0.625rem 1.375rem -0.625rem rgba(0,0,0,.7);transform:translateY(-1px)}
+.btn:active{transform:scale(.96)}
+.trust{margin-top:1.375rem;display:flex;flex-wrap:wrap;gap:0.625rem 1.375rem;color:rgba(255,255,255,.88);font-size:.9rem;font-weight:500;animation:rise .8s var(--ease) .75s backwards}
+.trust span{display:inline-flex;align-items:center;gap:0.5rem}
+.trust .ic{color:#9FF0C9;font-size:1.05rem}
+
+/* desktop file-card collage */
+.collage{display:none;position:relative;width:100%;max-width:31.25rem;aspect-ratio:500/430;justify-self:end}
+.fp{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fp #fpp{fill:none;stroke:#fff;stroke-opacity:.55;stroke-width:1.6;stroke-dasharray:3 7;stroke-linecap:round}
+.fw{position:absolute;opacity:0;animation:pop .9s var(--ease) var(--d,.5s) forwards}
+@keyframes pop{from{opacity:0;transform:translateY(2.125rem) scale(.94)}to{opacity:1;transform:none}}
+@keyframes floaty{50%{transform:translateY(-0.625rem) rotate(var(--r,0deg))}}
+.fc{width:14rem;background:#fff;color:#0F1419;border-radius:1.375rem;padding:1rem;box-shadow:0 2.125rem 3.125rem -1.625rem rgba(6,22,90,.75);transform:rotate(var(--r,0deg));animation:floaty 6s ease-in-out var(--fd,0s) infinite}
+.fc .t{display:flex;align-items:center;gap:0.75rem}
+.fc .ti{width:2.75rem;height:2.75rem;border-radius:0.8125rem;display:grid;place-items:center;color:#fff;font-size:1.2rem;flex:none}
+.fc b{display:block;font-size:.92rem;line-height:1.2}
+.fc small{font-size:.74rem;color:#6B7585;font-weight:600}
+.fc .bars{margin-top:1rem}
+.fc .bars span{display:block;height:0.5rem;border-radius:0.25rem;background:#E6E9F0;margin-top:0.5rem}
+.fc .bars span:nth-child(1){width:92%}.fc .bars span:nth-child(2){width:78%}.fc .bars span:nth-child(3){width:56%}
+.fc svg.qr{display:block;width:4rem;height:4rem;margin-top:0.875rem}
+.chipd{display:flex;align-items:center;gap:0.625rem;padding:0.6875rem 1.125rem;border-radius:999px;background:#0F1419;color:#fff;font-size:.84rem;font-weight:600;box-shadow:0 1.125rem 1.875rem -1rem rgba(6,22,90,.8);animation:floaty 7s ease-in-out -2s infinite}
+.chipd .ic{color:#5BE0A6;font-size:1rem}
+
+/* ================= FILTER CHIPS: All | Image | PDF | Utilities in one row ================= */
+.filters{position:sticky;top:calc(var(--bar) + env(safe-area-inset-top,0px));z-index:900;background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(0.875rem);backdrop-filter:blur(0.875rem);padding:0.75rem 0}
+.chips{display:flex;gap:0.5rem;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;height:2.875rem;padding:0 0.875rem;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:.92rem;color:var(--ink);white-space:nowrap;transition:background .25s,color .25s,border-color .25s,transform .25s var(--ease)}
+.chips button .ic{font-size:1.02rem;opacity:.7}
+.chips button em{font-style:normal;font-size:.7rem;font-weight:700;padding:1px 0.4375rem;border-radius:999px;background:var(--bg2);color:var(--faint)}
+.chips button:active{transform:scale(.95)}
+@media (hover:hover){.chips button:not(.active):hover{border-color:var(--ink);transform:translateY(-1px)}}
+.chips button.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button.active .ic{opacity:1}
+.chips button.active em{background:rgba(128,128,128,.3);color:var(--bg)}
+@media (max-width:559px){.chips button em,.chips button .ic{display:none}}
+@media (min-width:768px){.chips button{flex:none;padding:0 1.5rem}}
+
+/* ================= RECENT (rows like the app screen) ================= */
+.recent{display:none;padding:0.5rem 0 0.375rem}
+.recent.show{display:block}
+.rh{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.625rem}
+.rh h2{font-size:1.1rem}
+.rh .x{font-size:.84rem;font-weight:600;color:var(--faint)}
+.rh .x:hover{color:var(--ink)}
+.rlist{display:grid;grid-template-columns:1fr;gap:0.625rem}
+.rrow{display:flex;align-items:center;gap:0.875rem;padding:0.625rem 1rem 0.625rem 0.625rem;border-radius:1.25rem;background:var(--card);border:1px solid var(--line);font-weight:600;transition:border-color .2s,transform .25s var(--ease)}
+.rrow .ri{width:2.625rem;height:2.625rem;border-radius:0.8125rem;display:grid;place-items:center;background:var(--soft);color:var(--ac);font-size:1.15rem;flex:none}
+.rrow>.ic{margin-left:auto;color:var(--faint);font-size:1.1rem;transition:transform .3s var(--ease),color .2s}
+@media (hover:hover){.rrow:hover{border-color:var(--ac);transform:translateY(-2px)}.rrow:hover>.ic{transform:translateX(0.25rem);color:var(--ac)}}
+@media (min-width:640px){.rlist{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1100px){.rlist{grid-template-columns:repeat(4,1fr)}}
+.meta{padding:0.625rem 0 0.75rem}
+.meta .info{font-size:.88rem;color:var(--mut);font-weight:500}
+
+/* ================= TOOL TILES (3 columns on phones) ================= */
+main{padding:0 0 clamp(2.25rem,5vw,4.5rem)}
+.sec{margin-bottom:clamp(1.625rem,4vw,3rem)}
+.sec-head{display:flex;align-items:center;gap:0.625rem;margin-bottom:0.875rem}
+.sec-head .ico{width:2.25rem;height:2.25rem;border-radius:0.6875rem;display:grid;place-items:center;background:var(--soft);color:var(--ac);font-size:1.05rem}
+.sec-head h2{font-size:clamp(1.1rem,2.6vw,1.45rem)}
+.sec-head .ct{font-size:.76rem;font-weight:600;color:var(--mut);padding:3px 0.625rem;border-radius:999px;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.625rem}
+.rv{opacity:0;transform:translateY(1.125rem)}
+.rv.in{opacity:1;transform:none}
+.card{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:0.875rem;min-width:0;min-height:7rem;padding:0.75rem;border-radius:1.375rem;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,20,25,.04);transition:opacity .6s var(--ease),transform .35s var(--ease),border-color .2s,box-shadow .3s,background-color .3s;transition-delay:calc(min(var(--i,0),10)*40ms),0s,0s,0s,0s}
+.card .cover{position:absolute;inset:0;border-radius:inherit;z-index:1}
+.tile{width:2.75rem;height:2.75rem;border-radius:0.875rem;display:grid;place-items:center;font-size:1.25rem;background:var(--soft);color:var(--ac);transition:background .25s,color .25s,transform .45s var(--ease)}
+.card h3{font-size:.84rem;line-height:1.22;letter-spacing:-.015em;font-weight:600}
+.card p{display:none;font-size:.8rem;line-height:1.45;color:var(--mut);margin-top:0.25rem;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.star{position:absolute;top:0.5rem;right:0.5rem;z-index:2;width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;font-size:.95rem;color:var(--faint);transition:background .2s,color .2s,transform .25s var(--ease)}
+.star:hover{background:var(--bg2);color:var(--ink)}
+.star.on{color:var(--amber)}
+.star.on .ic{fill:currentColor}
+.star:active{transform:scale(.86)}
+.card:active{transform:scale(.97);transition-delay:0s}
+@media (hover:hover){
+  .card.in:hover{transform:translateY(-0.3125rem);border-color:var(--ac);box-shadow:0 1.375rem 2.125rem -1.25rem rgba(15,20,25,.3);transition-delay:0s}
+  .card:hover .tile{background:var(--ac);color:#fff;transform:rotate(-6deg) scale(1.06)}
+}
+.empty{display:none;text-align:center;padding:4rem 1rem;color:var(--mut)}
+.empty.show{display:block}
+.empty .ei{width:4.25rem;height:4.25rem;border-radius:1.25rem;display:grid;place-items:center;margin:0 auto 1rem;background:var(--bg2);border:1px solid var(--line);color:var(--faint);font-size:1.6rem}
+.empty b{display:block;font-size:1.25rem;color:var(--ink);margin-bottom:0.25rem}
+.empty button{margin-top:1.125rem;height:2.875rem;padding:0 1.5rem;border-radius:0.875rem;background:var(--ink);color:var(--bg);font-weight:600;transition:transform .25s var(--ease)}
+.empty button:active{transform:scale(.96)}
+
+/* ================= SECTIONS ================= */
+.sect{padding:clamp(3rem,7vw,7rem) 0 clamp(1.25rem,3vw,3rem);border-top:1px solid var(--line)}
+section[id],main[id]{scroll-margin-top:calc(var(--bar) + 1rem)}
+.eyebrow{display:inline-flex;align-items:center;gap:0.5rem;font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--blue);margin-bottom:0.875rem}
+.eyebrow::before{content:'';width:1.375rem;height:2px;border-radius:2px;background:currentColor}
+.h2l{font-size:clamp(1.9rem,4.6vw,3.2rem);line-height:1.04;letter-spacing:-.048em;font-weight:800;max-width:18ch}
+.sub{margin-top:0.875rem;color:var(--mut);max-width:50ch;font-size:clamp(1rem,1.6vw,1.1rem)}
+.uc-tabs{display:flex;gap:0.5rem;margin-top:1.75rem;flex-wrap:wrap}
+.uc-tabs button{height:2.875rem;padding:0 1.375rem;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:.92rem;transition:background .25s,color .25s,border-color .25s,transform .25s var(--ease)}
+.uc-tabs button:active{transform:scale(.95)}
+@media (hover:hover){.uc-tabs button:not(.active):hover{border-color:var(--ink)}}
+.uc-tabs button.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.uc-panel{display:none;margin-top:1.125rem;grid-template-columns:1fr;gap:0.875rem}
+.uc-panel.on{display:grid;animation:rise .6s var(--ease)}
+.uc-copy{display:flex;flex-direction:column;justify-content:space-between;gap:1.75rem;padding:clamp(1.5rem,3.4vw,2.75rem);border-radius:1.75rem;background:#2457F5;color:#fff;min-height:15rem}
+.uc-copy h3{font-size:clamp(1.5rem,3vw,2.2rem);line-height:1.08;letter-spacing:-.04em;max-width:16ch}
+.uc-copy p{margin-top:0.75rem;color:rgba(255,255,255,.82);max-width:40ch}
+.uc-copy .big{font-size:3rem;opacity:.9}
+.uc-list{display:grid;gap:0.625rem;align-content:start}
+.rrow small{display:block;font-weight:500;color:var(--mut);font-size:.8rem;line-height:1.35}
+.steps{display:grid;grid-template-columns:1fr;gap:0.875rem;margin-top:clamp(1.5rem,4vw,2.75rem)}
+.step{position:relative;padding:1.625rem;border:1px solid var(--line);border-radius:1.625rem;background:var(--card)}
+.step .n{position:absolute;top:1.375rem;right:1.5rem;font-size:2.8rem;font-weight:800;letter-spacing:-.06em;line-height:1;color:var(--line)}
+.step .wi{width:3rem;height:3rem;border-radius:0.9375rem;display:grid;place-items:center;background:var(--soft);color:var(--ac);font-size:1.35rem;margin-bottom:2.125rem}
+.step h3{font-size:1.15rem}
+.step p{margin-top:0.375rem;color:var(--mut);font-size:.94rem}
+.bento{display:grid;grid-template-columns:1fr;gap:0.875rem;margin-top:0.875rem}
+.bc{position:relative;overflow:hidden;padding:1.625rem;border-radius:1.75rem;border:1px solid var(--line);background:var(--card)}
+.bc .wi{width:3rem;height:3rem;border-radius:0.9375rem;display:grid;place-items:center;background:var(--soft);color:var(--ac);font-size:1.35rem;margin-bottom:1.125rem}
+.bc h3{font-size:1.2rem}
+.bc p{margin-top:0.375rem;color:var(--mut);font-size:.95rem;max-width:38ch}
+.viz{margin-top:1.625rem;padding:1rem;border-radius:1.25rem;background:var(--bg2);border:1px solid var(--line)}
+.viz .r{display:flex;align-items:center;gap:0.75rem;font-size:.8rem;font-weight:600;color:var(--mut)}
+.viz .r+.r{margin-top:0.75rem}
+.viz .r span:first-child{width:3.5rem;flex:none}
+.viz .tr{flex:1;height:0.625rem;border-radius:0.3125rem;background:var(--line);overflow:hidden}
+.viz .tr i{display:block;height:100%;border-radius:0.3125rem;transform-origin:left;transition:transform 1.4s var(--ease) .3s}
+.viz .a i{background:var(--faint);width:100%}
+.viz .b i{background:var(--blue);width:16%}
+.bc:not(.in) .viz .tr i{transform:scaleX(0)}
+.dots{display:flex;gap:0.5rem;margin-top:1.375rem}
+.dots span{width:2.75rem;height:2.75rem;border-radius:0.875rem;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--line);color:var(--faint);font-size:1.1rem}
+.faq-grid{display:grid;gap:1.75rem}
+.faq-list{border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.375rem 0.25rem;font-weight:600;font-size:1.08rem;cursor:pointer;letter-spacing:-.015em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .ic{font-size:1.2rem;color:var(--faint);transition:transform .35s var(--ease)}
+.faq details[open] summary .ic{transform:rotate(180deg);color:var(--ink)}
+.faq details p{padding:0 0.25rem 1.375rem;color:var(--mut);max-width:62ch}
+.faq .btn{margin-top:1.375rem;background:var(--ink);color:var(--bg)}
+.cta{margin:clamp(2.5rem,6vw,5.5rem) 0}
+.cta-box{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:1.625rem;align-items:flex-start;padding:clamp(1.75rem,5.5vw,4.75rem);border-radius:clamp(1.625rem,3.6vw,2.75rem);background:#2457F5;color:#fff}
+.cta-box::before,.cta-box::after{content:'';position:absolute;border-radius:50%;background:rgba(255,255,255,.1);pointer-events:none}
+.cta-box::before{width:26.25rem;height:26.25rem;right:-7.5rem;top:-10rem}
+.cta-box::after{width:16.25rem;height:16.25rem;right:7.5rem;bottom:-9.375rem}
+.cta-box>*{position:relative}
+.cta-box h2{font-size:clamp(1.9rem,4.8vw,3.6rem);line-height:1.02;letter-spacing:-.05em;font-weight:800;max-width:15ch}
+.cta-box p{margin-top:0.875rem;color:rgba(255,255,255,.82);max-width:42ch}
+.cta-box .acts{display:flex;gap:0.625rem;flex-wrap:wrap}
+.cta-box .btn{background:#fff;color:#0F1419}
+.cta-box .btn:hover{background:#fff;box-shadow:0 0.75rem 1.5rem -0.75rem rgba(0,0,0,.6)}
+.cta-box .btn.ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4)}
+@media (min-width:900px){.cta-box{flex-direction:row;align-items:center;justify-content:space-between}}
+
+/* ================= FOOTER ================= */
+footer{background:var(--foot);color:#E7E9EE;border-radius:clamp(1.5rem,4vw,2.75rem) clamp(1.5rem,4vw,2.75rem) 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+.f-top{display:grid;gap:2.25rem 2.5rem;grid-template-columns:1fr 1fr;padding:clamp(2.5rem,6vw,5.25rem) 0 clamp(1.75rem,4vw,3.25rem)}
+.f-brand{grid-column:1/-1}
+.f-brand .brand{color:#fff;margin-bottom:1rem}
+.f-brand .brand i{color:#7F9DFF}
+.f-brand p{max-width:25rem;color:#98A0AE;font-size:.95rem}
+.f-social{display:flex;gap:0.625rem;margin-top:1.375rem}
+.f-social a{width:2.75rem;height:2.75rem;border-radius:50%;display:grid;place-items:center;font-size:1.15rem;border:1px solid rgba(255,255,255,.18);color:#E7E9EE;transition:background .25s,color .25s,transform .3s var(--ease)}
+.f-social a:hover{background:#fff;color:#0F1419;transform:translateY(-3px)}
+.f-col h4{font-size:.84rem;font-weight:600;color:#7C8494;margin-bottom:1rem;letter-spacing:.02em}
+.f-col li{list-style:none;margin-bottom:0.75rem}
+.f-col a{cursor:pointer;color:#E7E9EE;font-size:.95rem;font-weight:500;transition:color .2s}
+.f-col a:hover{color:#7F9DFF}
+.f-bar{display:flex;flex-wrap:wrap;gap:0.875rem;justify-content:space-between;align-items:center;padding:1.375rem 0 1.75rem;border-top:1px solid rgba(255,255,255,.1);font-size:.85rem;color:#7C8494}
+.f-bar .r{display:flex;gap:0.625rem;flex-wrap:wrap}
+.dev{display:inline-flex;gap:0.5rem;align-items:center;padding:0.625rem 1.125rem;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:#E7E9EE;font-weight:500;font-size:.85rem;transition:background .2s}
+.dev b{color:#7F9DFF;font-weight:700}
+.dev:hover{background:rgba(255,255,255,.08)}
+@media (min-width:560px){.f-top{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:900px){.f-top{grid-template-columns:1.5fr 1fr 1fr 1fr 1fr}.f-brand{grid-column:auto}}
+
+/* ================= MODALS ================= */
+.overlay{position:fixed;inset:0;z-index:6000;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(5,7,10,.62);opacity:0;pointer-events:none;transition:opacity .25s}
+.overlay.active{opacity:1;pointer-events:auto}
+.sheet{position:relative;width:100%;max-width:27.5rem;max-height:calc(100dvh - 2rem);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:1.5rem;padding:clamp(1.375rem,4vw,2.125rem);transform:translateY(1.25rem);transition:transform .4s var(--ease)}
+.overlay.active .sheet{transform:none}
+.sheet .x{position:absolute;top:0.875rem;right:0.875rem;width:2.375rem;height:2.375rem;border-radius:0.75rem;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--line);transition:background .2s,color .2s}
+.sheet .x:hover{background:var(--ink);color:var(--bg)}
+.sheet h3{font-size:1.45rem;margin-bottom:1.125rem;padding-right:2.875rem}
+.avatar{width:6rem;height:6rem;border-radius:1.75rem;overflow:hidden;background:var(--blue);color:#fff;display:grid;place-items:center;font:800 2rem var(--font);margin-bottom:1.125rem}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.dev-name{font-size:1.7rem;font-weight:800;letter-spacing:-.04em;line-height:1.05}
+.dev-role{font-size:.86rem;font-weight:600;color:var(--blue);margin:0.375rem 0 0.875rem}
+.dev-bio{color:var(--mut);margin-bottom:1.25rem;font-size:.95rem}
+.socials{display:flex;gap:0.625rem;flex-wrap:wrap}
+.socials a{width:2.875rem;height:2.875rem;border-radius:0.875rem;display:grid;place-items:center;font-size:1.2rem;background:var(--bg2);border:1px solid var(--line);transition:background .2s,color .2s}
+.socials a:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.contact{display:flex;gap:0.875rem;align-items:center;padding:0.875rem;border-radius:1rem;background:var(--bg2);border:1px solid var(--line);margin-bottom:0.625rem;transition:border-color .2s}
+a.contact:hover{border-color:var(--blue)}
+.contact .ci{width:2.625rem;height:2.625rem;display:grid;place-items:center;border-radius:0.75rem;background:var(--blue);color:#fff;flex-shrink:0;font-size:1.15rem}
+.contact span{display:block;font-size:.8rem;font-weight:600;color:var(--faint)}
+.contact b{font-weight:600;word-break:break-word}
+.legal{max-width:41.25rem}
+.legal h3{border-bottom:1px solid var(--line);padding-bottom:0.875rem}
+.legal-body{color:var(--mut);font-size:.95rem;line-height:1.75}
+.legal-body ol{padding-left:1.25rem;margin-top:.75rem}
+.legal-body li{margin:.5rem 0}
+.legal-body p+ol,.legal-body ol+p{margin-top:.75rem}
+.legal-body h4{color:var(--ink);font-size:1.02rem;margin:1.125rem 0 0.25rem}
+.guide{max-width:53.75rem;height:min(86dvh,51.25rem);display:flex;flex-direction:column}
+.guide .frame{flex:1;min-height:0;border:1px solid var(--line);border-radius:1rem;overflow:hidden;background:#fff;margin-bottom:0.875rem}
+.guide .dl{align-self:flex-start;display:inline-flex;gap:0.625rem;align-items:center;height:2.875rem;padding:0 1.375rem;background:var(--blue);color:#fff;border-radius:0.875rem;font-weight:600}
+
+/* ================= TOAST / TOP ================= */
+.toast{position:fixed;left:50%;bottom:calc(1.125rem + env(safe-area-inset-bottom,0px));z-index:7000;display:flex;gap:0.625rem;align-items:center;background:var(--ink);color:var(--bg);padding:0.75rem 1.25rem;border-radius:999px;font-weight:600;font-size:.88rem;max-width:calc(100vw - 1.75rem);transform:translate(-50%,1.875rem);opacity:0;pointer-events:none;transition:transform .35s var(--ease),opacity .25s}
+.toast.show{transform:translate(-50%,0);opacity:1}
+#toTop{position:fixed;right:clamp(0.875rem,3vw,1.75rem);bottom:calc(1.125rem + env(safe-area-inset-bottom,0px));z-index:900;width:2.875rem;height:2.875rem;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:1.1rem;opacity:0;transform:translateY(1rem);pointer-events:none;transition:all .3s var(--ease)}
+#toTop.show{opacity:1;transform:none;pointer-events:auto}
+@media (hover:hover){#toTop:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}}
+
+/* ================= NAV / PALETTE / DRAWER / FORM / COOKIE ================= */
+.skip{position:fixed;left:1rem;top:-5rem;z-index:9000;padding:0.75rem 1.125rem;border-radius:0.75rem;background:var(--ink);color:var(--bg);font-weight:600;transition:top .2s}
+.skip:focus{top:0.75rem}
+.nav-links{display:none;gap:2px}
+.nav-links a{padding:0.5rem 1rem;border-radius:999px;font-weight:600;font-size:.92rem;color:var(--mut);transition:background .25s,color .25s}
+.nav-links a:hover,.nav-links a.active{color:var(--ink);background:var(--bg2)}
+.top:not(.scrolled) .nav-links a{color:rgba(255,255,255,.82)}
+.top:not(.scrolled) .nav-links a:hover,.top:not(.scrolled) .nav-links a.active{color:#fff;background:rgba(255,255,255,.16)}
+.sq kbd{font:600 .7rem var(--font);padding:2px 0.4375rem;border-radius:0.375rem;border:1px solid currentColor;opacity:.6}
+.sq .tx{display:none}
+@media (min-width:760px){.sq .tx{display:inline}}
+@media (max-width:759px){.sq kbd{display:none}}
+.menu-btn{padding:0}
+@media (min-width:900px){.nav-links{display:flex}.menu-btn{display:none}}
+.ann{display:inline-flex;align-items:center;gap:0.625rem;padding:0.3125rem 0.875rem 0.3125rem 0.3125rem;margin-bottom:1.375rem;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.34);-webkit-backdrop-filter:blur(0.625rem);backdrop-filter:blur(0.625rem);color:#fff;font-size:.84rem;font-weight:600;animation:rise .8s var(--ease) .05s backwards;transition:background .25s,transform .25s var(--ease)}
+.ann:hover{background:rgba(255,255,255,.24);transform:translateY(-1px)}
+.ann .atag{padding:3px 0.6875rem;border-radius:999px;background:#fff;color:#1B49D6;font-size:.72rem;font-weight:700}
+.ann kbd{font:600 .72rem var(--font);padding:1px 0.4375rem;border-radius:0.375rem;border:1px solid rgba(255,255,255,.55)}
+.ann .ic{font-size:.95rem}
+.ann .m{display:none}
+@media (max-width:759px){.ann .d{display:none}.ann .m{display:inline}}
+[data-theme="dark"] .find .btn{background:#2457F5}
+[data-theme="dark"] .find .btn:hover{background:#1B46D1}
+.hero{display:flex;flex-direction:column;justify-content:center}
+.hero-in{width:100%}
+@media (min-width:900px){.hero{min-height:min(50rem,calc(100svh - 4rem))}}
+
+.overlay.pal{align-items:flex-start}
+.pal-sheet{max-width:40rem;padding:0;margin-top:min(10vh,6rem);overflow:hidden}
+.pal-in{display:flex;align-items:center;gap:0.75rem;padding:0.375rem 1.25rem;border-bottom:1px solid var(--line);font-size:1.2rem;color:var(--faint)}
+.pal-in input{flex:1;min-width:0;height:3.75rem;background:none;border:0;outline:0;color:var(--ink);font:500 1.05rem var(--font)}
+.pal-in kbd,.pal-foot kbd{font:600 .7rem var(--font);padding:2px 0.5rem;border-radius:0.375rem;border:1px solid var(--line);color:var(--faint);background:var(--bg2)}
+.pal-list{max-height:min(52vh,27.5rem);overflow:auto;padding:0.5rem}
+.pal-h{padding:0.625rem 0.75rem 0.375rem;font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.pal-item{display:flex;align-items:center;gap:0.875rem;width:100%;padding:0.625rem 0.75rem;border-radius:1rem;text-align:left;transition:background .15s}
+.pal-item.sel{background:var(--bg2)}
+.pal-item .pi{width:2.625rem;height:2.625rem;flex:none;border-radius:0.8125rem;display:grid;place-items:center;font-size:1.2rem;background:var(--soft,var(--bg2));color:var(--ac,var(--ink))}
+.pal-item b{display:block;font-size:.96rem;line-height:1.2}
+.pal-item small{display:block;color:var(--mut);font-size:.8rem;line-height:1.3}
+.pal-item .pt{margin-left:auto;font-size:.7rem;font-weight:700;padding:2px 0.625rem;border:1px solid var(--line);border-radius:999px;color:var(--faint);white-space:nowrap}
+.pal-empty{padding:2.25rem 1rem;text-align:center;color:var(--mut)}
+.pal-foot{display:flex;gap:1.125rem;flex-wrap:wrap;padding:0.75rem 1.25rem;border-top:1px solid var(--line);font-size:.78rem;color:var(--faint)}
+.pal-foot span{display:inline-flex;align-items:center;gap:0.375rem}
+
+.drawer{position:fixed;inset:0;z-index:6500;pointer-events:none}
+.d-bk{position:absolute;inset:0;background:rgba(5,7,10,.55);opacity:0;transition:opacity .3s}
+.d-pn{position:absolute;top:0;right:0;bottom:0;width:min(88vw,22.5rem);display:flex;flex-direction:column;padding:calc(1.125rem + env(safe-area-inset-top,0px)) 1.25rem calc(1.25rem + env(safe-area-inset-bottom,0px));background:var(--card);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .45s var(--ease)}
+.drawer.open{pointer-events:auto}
+.drawer.open .d-bk{opacity:1}
+.drawer.open .d-pn{transform:none}
+.d-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.125rem}
+.d-pn nav a{display:flex;align-items:center;justify-content:space-between;padding:1.125rem 0.25rem;border-bottom:1px solid var(--line);font-size:1.3rem;font-weight:700;letter-spacing:-.03em}
+.d-pn nav a .ic{color:var(--faint)}
+.d-pn #dInstall{margin-top:auto}
+.d-pn .btn{justify-content:center;background:var(--blue)}
+
+.fld{display:grid;gap:0.375rem;margin-bottom:0.875rem}
+.fld label{font-size:.82rem;font-weight:600;color:var(--mut)}
+.fld input,.fld textarea{width:100%;padding:0.8125rem 1rem;border-radius:0.875rem;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;outline:0;transition:border-color .2s,box-shadow .2s}
+.fld textarea{min-height:6.875rem;resize:vertical}
+.fld input:focus,.fld textarea:focus{border-color:var(--blue);box-shadow:0 0 0 0.25rem rgba(36,87,245,.15)}
+.btn.pri{background:var(--blue);color:#fff;width:100%;justify-content:center}
+.btn.pri:hover{background:var(--blue)}
+.sheet .or{margin:1.25rem 0 0.75rem;font-size:.8rem;font-weight:600;color:var(--faint);text-align:center}
+
+.cookie{position:fixed;left:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:6800;width:calc(100vw - 2rem);max-width:26.25rem;padding:1.125rem 1.25rem;border-radius:1.375rem;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 1.75rem 3.375rem -1.625rem rgba(15,20,25,.55);transform:translateY(160%);transition:transform .6s var(--ease)}
+.cookie.show{transform:none}
+.cookie p{font-size:.88rem;color:var(--mut);margin-bottom:0.875rem}
+.cookie .row{display:flex;gap:0.5rem}
+.cookie button{height:2.5rem;padding:0 1.125rem;border-radius:0.75rem;font-weight:600;font-size:.88rem;border:1px solid var(--line);transition:transform .2s var(--ease)}
+.cookie button:active{transform:scale(.95)}
+.cookie .ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* ================= BREAKPOINTS ================= */
+@media (min-width:560px){.f-top{grid-template-columns:1.4fr 1fr 1fr 1fr}.f-brand{grid-column:auto}.why{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:0.75rem}}
+@media (min-width:640px){.card{min-height:9.375rem;padding:1rem}.card h3{font-size:.96rem}.card p{display:-webkit-box}.tile{width:3rem;height:3rem}.star{top:0.625rem;right:0.625rem}}
+@media (min-width:768px){.find kbd{display:block}.steps{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:860px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:960px){.hero-in{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}.collage{display:block}}
+@media (min-width:1024px){.why{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:1180px){.grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:0.875rem}}
+@media (max-width:479px){.find label{padding-left:1rem}.btn{padding:0 1rem}.btn b{display:none}}
+@media (max-width:359px){.brand{font-size:1.05rem}.card{padding:0.625rem}.card h3{font-size:.78rem}}
+@media (min-width:760px){
+  .uc-panel.on{grid-template-columns:1.05fr .95fr}
+  .steps{grid-template-columns:repeat(3,1fr)}
+  .bento{grid-template-columns:repeat(4,1fr)}
+  .b1{grid-column:span 2;grid-row:span 2}.b2{grid-column:span 2}.b3,.b4{grid-column:span 1}
+}
+@media (min-width:900px){.faq-grid{grid-template-columns:.8fr 1.2fr;gap:4rem}.faq-side{position:sticky;top:calc(var(--bar) + 2.5rem);align-self:start}}
+/* ================= ULTRA HD / LARGE SCREENS: everything scales together, nothing stretches ================= */
+html{font-size:100%}
+@media (min-width:1500px){html{font-size:112.5%}}
+@media (min-width:1900px){html{font-size:125%}}
+@media (min-width:2400px){html{font-size:150%}}
+@media (min-width:3000px){html{font-size:187.5%}}
+@media (min-width:3600px){html{font-size:225%}}
+@media (min-width:1900px){.grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.leaving{opacity:0;transition:opacity .25s}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+  .ln>span{transform:none}.rv{opacity:1;transform:none}.fw{opacity:1}.plane{display:none}
+}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"PDFly Tools","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","description":"Free image tools, PDF tools and smart utilities that run in your browser.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"creator":{"@type":"Person","name":"GT Rao"}}
+</script>
+</head>
+<body>
+<a class="skip" href="#tools">Skip to tools</a>
+
+<!-- Icon sprite: icons live inside the page, so they always show (no internet needed) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-arrowup" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-4.5-4.5L6 21"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+<symbol id="i-toolbox" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 14h18"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 13h6l-1 8 8-10h-6z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="m22 3-9.5 18-2.5-8-8-2.5z"/><path d="M22 3 10 13"/></symbol>
+<symbol id="i-insta" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></symbol>
+<symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></symbol>
+<symbol id="i-spinner" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/></symbol>
+<symbol id="i-plane" viewBox="0 0 24 24"><path d="M3 11 21 3l-6 18-4-7z"/><path d="M11 14 21 3"/></symbol>
+<symbol id="i-wand" viewBox="0 0 24 24"><path d="m5 19 9-9M13 7l4 4"/><path d="m16 3 .7 1.8 1.8.7-1.8.7L16 8l-.7-1.8-1.8-.7 1.8-.7zM6 5l.5 1.2L7.7 6.7 6.5 7.2 6 8.4l-.5-1.2L4.3 6.7l1.2-.5z"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+<symbol id="i-compress" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+<symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 3v14h14M3 7h14v14"/></symbol>
+<symbol id="i-stamp" viewBox="0 0 24 24"><path d="M4 21h16M5 17h14v-2a3 3 0 0 0-3-3H8a3 3 0 0 0-3 3z"/><circle cx="12" cy="7" r="3.5"/><path d="M12 10.5V12"/></symbol>
+<symbol id="i-eraser" viewBox="0 0 24 24"><path d="M20 20H9L4 15a2 2 0 0 1 0-3l8-8a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-8 8"/><path d="m8 8 8 8"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h13m-3-4 4 4-4 4M20 16H7m3-4-4 4 4 4"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></symbol>
+<symbol id="i-idcard" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.8 1.8-2.5 3-2.5s2.5.7 3 2.5M15 10h3M15 14h3"/></symbol>
+<symbol id="i-type" viewBox="0 0 24 24"><path d="M5 20 12 4l7 16M8 14h8"/></symbol>
+<symbol id="i-images" viewBox="0 0 24 24"><rect x="6" y="6" width="15" height="15" rx="2.5"/><path d="M3 15V5a2 2 0 0 1 2-2h10M10 17l3.5-3.5L21 20"/><circle cx="12" cy="11" r="1.2"/></symbol>
+<symbol id="i-fileimg" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><circle cx="10" cy="13" r="1.3"/><path d="m8 19 3-3 2 2 2-2 2 2"/></symbol>
+<symbol id="i-filetext" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 12h6M9 15h6M9 18h3"/></symbol>
+<symbol id="i-filezip" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M11 11h2M11 14h2M11 17h2"/></symbol>
+<symbol id="i-merge" viewBox="0 0 24 24"><rect x="3" y="3" width="12" height="12" rx="2.5"/><rect x="9" y="9" width="12" height="12" rx="2.5"/></symbol>
+<symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol>
+<symbol id="i-shieldlock" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><rect x="9.5" y="10.5" width="5" height="4" rx="1"/><path d="M10.5 10.5V9a1.5 1.5 0 0 1 3 0v1.5"/></symbol>
+<symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18M2 12s3.5-7 10-7c1.8 0 3.3.5 4.6 1.2M22 12s-3.5 7-10 7c-1.8 0-3.3-.5-4.6-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+<symbol id="i-lockimg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><rect x="9" y="12" width="6" height="5" rx="1"/><path d="M10 12v-1.5a2 2 0 0 1 4 0V12"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/></symbol>
+<symbol id="i-chat2" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3M14 9l2 2"/></symbol>
+<symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 17v4h-1"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></symbol>
+<symbol id="i-calcheck" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4m-7.5 8 2.5 2.5 4.5-4.5"/></symbol>
+<symbol id="i-ruler" viewBox="0 0 24 24"><path d="m3 17 14-14 4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></symbol>
+<symbol id="i-spell" viewBox="0 0 24 24"><path d="M3 16 7 5l4 11M4.4 12h5.2M14 17l3 3 5-6"/></symbol>
+<symbol id="i-addr" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.5 17c.6-2 2-3 3.5-3s2.9 1 3.5 3M15 9h3M15 13h3"/></symbol>
+<symbol id="i-dropper" viewBox="0 0 24 24"><path d="m15 4 5 5-3 3-5-5zM12 7 4 15v5h5l8-8"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+</defs></svg>
+
+<div id="progress"></div>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="PDFly Tools home"><svg class="lg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#2457F5"/><path d="M19 11h17l10 10v32H19z" fill="#fff"/><path d="M36 11l10 10H36z" fill="#BFD0FF"/><rect x="24" y="28" width="17" height="2.8" rx=".4" fill="#2457F5"/><rect x="24" y="34" width="17" height="2.8" rx=".4" fill="#2457F5"/><rect x="24" y="40" width="11" height="2.8" rx=".4" fill="#2457F5"/><circle cx="45" cy="45" r="8.5" fill="#0F1419"/><path d="M46.5 38.8l-4.7 6.6H45l-1.4 5.8 5-6.8h-3.3z" fill="#fff"/></svg><span>PDFly<i>Tools</i></span></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#tools" data-jump="tools">Tools</a>
+      <a href="#usecases">Use cases</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="actions">
+      <button class="sq" id="palBtn" type="button" aria-label="Search all tools"><svg class="ic"><use href="#i-search"/></svg><span class="tx">Search</span><kbd>Ctrl K</kbd></button>
+      <button class="sq" id="installTop" type="button" aria-label="Install app"><svg class="ic"><use href="#i-download"/></svg><span>Install</span></button>
+      <button class="sq" id="themeBtn" type="button" aria-label="Switch light or dark theme"><svg class="ic" id="themeIcon"><use href="#i-moon"/></svg></button>
+      <button class="sq menu-btn" id="menuBtn" type="button" aria-label="Open menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-in">
+    <div class="hcopy">
+      <button class="ann" id="ann" type="button"><span class="atag">New</span><span class="d">Press <kbd>Ctrl K</kbd> to search every tool</span><span class="m">Search every tool in one tap</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+      <h1 class="display"><span class="ln"><span>Welcome to</span></span><span class="ln"><span>PDFly Tools</span></span></h1>
+      <p class="lead">Edit images, format PDFs and use everyday utilities in one fast, private place. No account needed.</p>
+      <div class="find" id="find">
+        <label>
+          <svg class="ic s"><use href="#i-search"/></svg>
+          <input id="q" type="search" placeholder="Search tools, e.g. compress pdf" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search tools">
+          <kbd>/</kbd>
+          <button class="clear" id="clearQ" type="button" aria-label="Clear search"><svg class="ic"><use href="#i-x"/></svg></button>
+          <button class="btn" id="goSearch" type="button"><svg class="ic"><use href="#i-arrow"/></svg><b>Find tool</b></button>
+        </label>
+      </div>
+      <div class="trust">
+        <span><svg class="ic"><use href="#i-check"/></svg>100% free</span>
+        <span><svg class="ic"><use href="#i-check"/></svg>No account needed</span>
+        <span><svg class="ic"><use href="#i-check"/></svg>Files deleted after processing</span>
+      </div>
+    </div>
+    <div class="collage" aria-hidden="true">
+      <svg class="fp" viewBox="0 0 500 430"><path id="fpp" d="M10 380 C 120 330 90 200 240 210 S 420 90 480 24"/>
+        <g class="pl" opacity="0" stroke="#1B49D6" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle r="16" fill="#fff" stroke="none"/><use href="#i-plane" x="-9" y="-9" width="18" height="18"/>
+          <animateMotion dur="9s" begin="1.2s" repeatCount="indefinite" path="M10 380 C 120 330 90 200 240 210 S 420 90 480 24" calcMode="spline" keyTimes="0;1" keySplines=".45 0 .55 1"/>
+          <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.92;1" dur="9s" begin="1.2s" repeatCount="indefinite"/></g></svg>
+      <div class="fw" style="top:.4rem;left:.4rem;--d:.55s"><div class="fc" style="--r:-6deg"><div class="t"><span class="ti" style="background:#7A3FF2"><svg class="ic"><use href="#i-filezip"/></svg></span><div><b>report.pdf</b><small>PDF document</small></div></div><div class="bars"><span></span><span></span><span></span></div></div></div>
+      <div class="fw" style="top:7.5rem;right:0;--d:.7s"><div class="fc" style="--r:5deg;--fd:-2s"><div class="t"><span class="ti" style="background:#2457F5"><svg class="ic"><use href="#i-image"/></svg></span><div><b>photo.jpg</b><small>Image file</small></div></div><div class="bars"><span></span><span></span><span></span></div></div></div>
+      <div class="fw" style="bottom:0;left:4.4rem;--d:.85s"><div class="fc" style="--r:-2deg;--fd:-4s"><div class="t"><span class="ti" style="background:#0E9F6E"><svg class="ic"><use href="#i-qr"/></svg></span><div><b>link.qr</b><small>QR code</small></div></div><svg class="qr" viewBox="0 0 7 7" shape-rendering="crispEdges"><g fill="#0F1419"><rect width="3" height="3"/><rect x="4" width="3" height="3"/><rect y="4" width="3" height="3"/><rect x="4" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/></g><g fill="#fff"><rect x="1" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/></g></svg></div></div>
+      <div class="fw" style="bottom:3.9rem;right:-.5rem;--d:1s"><div class="chipd"><svg class="ic"><use href="#i-check"/></svg>Compressed 2.4 MB to 380 KB</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="tools-area">
+<div class="filters" id="filters">
+  <div class="wrap">
+    <div class="chips" id="seg" role="tablist" aria-label="Filter tools">
+      <button class="active" data-cat="all" role="tab" aria-selected="true" type="button"><svg class="ic"><use href="#i-grid"/></svg>All <em id="n-all">0</em></button>
+      <button data-cat="image" role="tab" aria-selected="false" type="button"><svg class="ic"><use href="#i-image"/></svg>Image <em id="n-image">0</em></button>
+      <button data-cat="pdf" role="tab" aria-selected="false" type="button"><svg class="ic"><use href="#i-file"/></svg>PDF <em id="n-pdf">0</em></button>
+      <button data-cat="other" role="tab" aria-selected="false" type="button"><svg class="ic"><use href="#i-toolbox"/></svg>Utilities <em id="n-other">0</em></button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="tools">
+  <div class="recent" id="recent"><div class="rh"><h2>Recent</h2><button class="x" id="clearRecent" type="button">Clear</button></div><div class="rlist" id="recentList"></div></div>
+  <div class="meta"><span class="info" id="tabInfo"></span></div>
+  <div id="sections"></div>
+  <div class="empty" id="empty"><div class="ei"><svg class="ic"><use href="#i-search"/></svg></div><b>No tools found</b><span>Try a shorter word like "pdf", "qr" or "image".</span><br><button type="button" id="resetSearch">Show all tools</button></div>
+</main>
+</div>
+
+<section class="sect" id="usecases">
+  <div class="wrap">
+    <span class="eyebrow rv">Built for everyday work</span>
+    <h2 class="h2l rv" style="--i:1">Tools for every task on your list</h2>
+    <p class="sub rv" style="--i:2">Pick what you are doing and jump straight to the tools that help most.</p>
+    <div class="uc-tabs rv" style="--i:3" role="tablist" aria-label="Use cases">
+      <button class="active" data-uc="students" role="tab" aria-selected="true" type="button">Forms and exams</button>
+      <button data-uc="office" role="tab" aria-selected="false" type="button">Office documents</button>
+      <button data-uc="creators" role="tab" aria-selected="false" type="button">Creators and privacy</button>
+    </div>
+    <div class="uc-panel on" id="uc-students"><div class="uc-copy"><div><h3>Get your photos and documents form-ready</h3><p>Resize and compress photos and signatures to the size a form asks for, then turn your pages into one PDF.</p></div><svg class="ic big"><use href="#i-idcard"/></svg></div><div class="uc-list"></div></div>
+    <div class="uc-panel" id="uc-office"><div class="uc-copy"><div><h3>Send clean, light and safe PDFs</h3><p>Merge and split pages, shrink heavy files and protect a document with a password before you share it.</p></div><svg class="ic big"><use href="#i-file"/></svg></div><div class="uc-list"></div></div>
+    <div class="uc-panel" id="uc-creators"><div class="uc-copy"><div><h3>Polish your images and keep things private</h3><p>Sharpen photos, add a watermark, remove a background, make QR codes and generate strong passwords.</p></div><svg class="ic big"><use href="#i-wand"/></svg></div><div class="uc-list"></div></div>
+  </div>
+</section>
+
+<section class="sect" id="how">
+  <div class="wrap">
+    <span class="eyebrow rv">How it works</span>
+    <h2 class="h2l rv" style="--i:1">Done in three simple steps</h2>
+    <p class="sub rv" style="--i:2">Every tool works the same way, so you never have to learn anything new.</p>
+    <div class="steps">
+      <div class="step c-image rv" style="--i:2"><span class="n">01</span><span class="wi"><svg class="ic"><use href="#i-search"/></svg></span><h3>Pick a tool</h3><p>Search, or filter by Image, PDF and Utilities.</p></div>
+      <div class="step c-pdf rv" style="--i:3"><span class="n">02</span><span class="wi"><svg class="ic"><use href="#i-fileimg"/></svg></span><h3>Add your file</h3><p>Choose a file from your phone or computer.</p></div>
+      <div class="step c-other rv" style="--i:4"><span class="n">03</span><span class="wi"><svg class="ic"><use href="#i-download"/></svg></span><h3>Download the result</h3><p>Save it right away. Your file is deleted after processing.</p></div>
+    </div>
+    <div class="bento">
+      <div class="bc b1 c-image rv" style="--i:2"><span class="wi"><svg class="ic"><use href="#i-bolt"/></svg></span><h3>Fast</h3><p>Tools open instantly and give you a smaller, cleaner file in seconds.</p>
+        <div class="viz"><div class="r a"><span>Before</span><div class="tr"><i></i></div><span style="width:auto">2.4 MB</span></div><div class="r b"><span>After</span><div class="tr"><i></i></div><span style="width:auto">380 KB</span></div></div></div>
+      <div class="bc b2 c-other rv" style="--i:3"><span class="wi"><svg class="ic"><use href="#i-shield"/></svg></span><h3>Private</h3><p>No sign-up. Files are removed right after processing.</p>
+        <div class="dots"><span><svg class="ic"><use href="#i-lock"/></svg></span><span><svg class="ic"><use href="#i-eyeoff"/></svg></span><span><svg class="ic"><use href="#i-shieldlock"/></svg></span></div></div>
+      <div class="bc b3 c-pdf rv" style="--i:4"><span class="wi"><svg class="ic"><use href="#i-wifi"/></svg></span><h3>Installable</h3><p>Add it to your home screen and open it like an app.</p></div>
+      <div class="bc b4 c-fav rv" style="--i:5"><span class="wi"><svg class="ic"><use href="#i-star"/></svg></span><h3>Favorites</h3><p>Star your tools and find them at the top.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sect faq" id="faq">
+  <div class="wrap faq-grid">
+    <div class="faq-side">
+      <span class="eyebrow rv">FAQ</span>
+      <h2 class="h2l rv" style="--i:1">Questions, answered</h2>
+      <p class="sub rv" style="--i:2">Cannot find what you need? Send us a message and we will help.</p>
+      <button class="btn rv" style="--i:3" id="faqContact" type="button"><svg class="ic"><use href="#i-mail"/></svg>Contact us</button>
+    </div>
+    <div class="faq-list rv" style="--i:2">
+      <details><summary>Is PDFly Tools free?<svg class="ic"><use href="#i-chev"/></svg></summary><p>Yes. Every tool is free to use and you do not need to create an account.</p></details>
+      <details><summary>What happens to my files?<svg class="ic"><use href="#i-chev"/></svg></summary><p>Your files are used only to process your request and are deleted right after processing. You can read the full details in the Privacy Policy in the footer.</p></details>
+      <details><summary>Can I use it offline?<svg class="ic"><use href="#i-chev"/></svg></summary><p>After you install the app, the home page and pages you have already opened stay available offline. Tools that process files may still need a connection.</p></details>
+      <details><summary>How do I install it on my phone?<svg class="ic"><use href="#i-chev"/></svg></summary><p>Tap Install at the top of the page. On iPhone, tap Share and then Add to Home Screen.</p></details>
+      <details><summary>How do I find a tool quickly?<svg class="ic"><use href="#i-chev"/></svg></summary><p>Press Ctrl K (or Cmd K on a Mac) anywhere on the page, or use the Search button at the top, then type what you want to do.</p></details>
+      <details><summary>Which browsers work best?<svg class="ic"><use href="#i-chev"/></svg></summary><p>Any recent version of Chrome, Edge, Firefox or Safari on phone, tablet or computer. The layout adapts to your screen, including Full HD and 4K displays.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <div class="cta-box rv">
+      <div><h2>Find the right tool in seconds</h2><p>Search by what you want to do, like compress a PDF or resize a photo.</p></div>
+      <div class="acts">
+        <button class="btn" type="button" id="ctaSearch"><svg class="ic"><use href="#i-search"/></svg>Search tools</button>
+        <button class="btn ghost" type="button" id="ctaShare"><svg class="ic"><use href="#i-send"/></svg>Share PDFly</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="f-top">
+      <div class="f-brand">
+        <div class="brand"><svg class="lg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#2457F5"/><path d="M19 11h17l10 10v32H19z" fill="#fff"/><path d="M36 11l10 10H36z" fill="#BFD0FF"/><rect x="24" y="28" width="17" height="2.8" rx=".4" fill="#2457F5"/><rect x="24" y="34" width="17" height="2.8" rx=".4" fill="#2457F5"/><rect x="24" y="40" width="11" height="2.8" rx=".4" fill="#2457F5"/><circle cx="45" cy="45" r="8.5" fill="#0F1419"/><path d="M46.5 38.8l-4.7 6.6H45l-1.4 5.8 5-6.8h-3.3z" fill="#fff"/></svg><span>PDFly<i>Tools</i></span></div>
+        <p>The ultimate browser-based utility suite. We respect your privacy. Files are processed securely and deleted automatically.</p>
+        <div class="f-social">
+          <a href="mailto:pdflytools@gmail.com" aria-label="Email"><svg class="ic"><use href="#i-mail"/></svg></a>
+          <a href="https://t.me/Gt_Rao" target="_blank" rel="noopener" aria-label="Telegram"><svg class="ic"><use href="#i-send"/></svg></a>
+          <a href="https://instagram.com/mr_gt_rao" target="_blank" rel="noopener" aria-label="Instagram"><svg class="ic"><use href="#i-insta"/></svg></a>
+          <a href="https://instagram.com/educate_path" target="_blank" rel="noopener" aria-label="Business Instagram"><svg class="ic"><use href="#i-briefcase"/></svg></a>
+        </div>
+      </div>
+      <div class="f-col"><h4>Tools</h4><ul>
+        <li><a data-go="image">Image Editors</a></li>
+        <li><a data-go="pdf">PDF Suite</a></li>
+        <li><a data-go="other">Smart Tools</a></li></ul></div>
+      <div class="f-col"><h4>Explore</h4><ul>
+        <li><a href="#usecases">Use cases</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#faq">FAQ</a></li></ul></div>
+      <div class="f-col"><h4>Legal</h4><ul>
+        <li><a data-legal="privacy">Privacy Policy</a></li>
+        <li><a data-legal="terms">Terms of Service</a></li>
+        <li><a data-legal="cookies">Cookies Policy</a></li>
+        <li><a data-legal="disclaimer">Disclaimer</a></li></ul></div>
+      <div class="f-col"><h4>Support</h4><ul>
+        <li><a id="openContact">Contact Us</a></li>
+        <li><a id="openGuide">User Guide</a></li>
+        <li><a id="footShare">Share PDFly</a></li>
+        <li><a id="footInstall">Install app</a></li></ul></div>
+    </div>
+    <div class="f-bar">
+      <span>&copy; 2026 PDFly Tools. All Rights Reserved.</span>
+      <div class="r"><button class="dev" id="openProfile" type="button">Developed by <b>GT Rao</b></button></div>
+    </div>
+  </div>
+</footer>
+
+<button id="toTop" type="button" aria-label="Back to top"><svg class="ic"><use href="#i-arrowup"/></svg></button>
+<div class="toast" id="toast" role="status"><svg class="ic" id="toastIc"><use href="#i-check"/></svg><span id="toastMsg"></span></div>
+
+<div class="overlay" id="profileModal"><div class="sheet">
+  <button class="x" data-close type="button" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <div class="avatar" id="avatar"><img src="dev-profile.png" alt="GT Rao" id="avatarImg"></div>
+  <div class="dev-name">GT Rao</div>
+  <div class="dev-role">Creator &amp; Developer</div>
+  <p class="dev-bio">Hello! I am a student and a passionate web developer. Coding responsive web applications and building smart digital utilities like PDFly Tools are my core passions.</p>
+  <div class="socials">
+    <a href="mailto:pdflytools@gmail.com" title="Email Me" aria-label="Email"><svg class="ic"><use href="#i-mail"/></svg></a>
+    <a href="https://t.me/Gt_Rao" target="_blank" rel="noopener" title="Telegram (@Gt_Rao)" aria-label="Telegram"><svg class="ic"><use href="#i-send"/></svg></a>
+    <a href="https://instagram.com/mr_gt_rao" target="_blank" rel="noopener" title="Personal Instagram" aria-label="Instagram"><svg class="ic"><use href="#i-insta"/></svg></a>
+    <a href="https://instagram.com/educate_path" target="_blank" rel="noopener" title="Business Instagram" aria-label="Business Instagram"><svg class="ic"><use href="#i-briefcase"/></svg></a>
+  </div>
+</div></div>
+
+<div class="overlay" id="contactModal"><div class="sheet">
+  <button class="x" data-close type="button" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h3>Get in touch</h3>
+  <form id="cForm">
+    <div class="fld"><label for="cName">Your name</label><input id="cName" autocomplete="name" required></div>
+    <div class="fld"><label for="cMail">Your email</label><input id="cMail" type="email" autocomplete="email" required></div>
+    <div class="fld"><label for="cMsg">Message</label><textarea id="cMsg" required></textarea></div>
+    <button class="btn pri" type="submit"><svg class="ic"><use href="#i-send"/></svg>Send message</button>
+  </form>
+  <div class="or">or reach us directly</div>
+  <a class="contact" href="mailto:pdflytools@gmail.com"><span class="ci"><svg class="ic"><use href="#i-mail"/></svg></span><div><span>Email Support</span><b>pdflytools@gmail.com</b></div></a>
+  <div class="contact"><span class="ci"><svg class="ic"><use href="#i-pin"/></svg></span><div><span>Our Location</span><b>Azamgarh, Uttar Pradesh, India</b></div></div>
+</div></div>
+
+<div class="overlay pal" id="palModal"><div class="sheet pal-sheet" role="dialog" aria-label="Search tools and actions">
+  <div class="pal-in"><svg class="ic"><use href="#i-search"/></svg><input id="palQ" placeholder="Search tools or actions" autocomplete="off" spellcheck="false" aria-label="Search tools and actions"><kbd>Esc</kbd></div>
+  <div class="pal-list" id="palList" role="listbox"></div>
+  <div class="pal-foot"><span><kbd>Up</kbd><kbd>Down</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
+</div></div>
+
+<div class="drawer" id="drawer" aria-hidden="true"><div class="d-bk" id="dBk"></div>
+  <div class="d-pn" role="dialog" aria-label="Menu">
+    <div class="d-top"><a class="brand" href="./"><svg class="lg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#2457F5"/><path d="M19 11h17l10 10v32H19z" fill="#fff"/><path d="M36 11l10 10H36z" fill="#BFD0FF"/><rect x="24" y="28" width="17" height="2.8" rx=".4" fill="#2457F5"/><rect x="24" y="34" width="17" height="2.8" rx=".4" fill="#2457F5"/><rect x="24" y="40" width="11" height="2.8" rx=".4" fill="#2457F5"/><circle cx="45" cy="45" r="8.5" fill="#0F1419"/><path d="M46.5 38.8l-4.7 6.6H45l-1.4 5.8 5-6.8h-3.3z" fill="#fff"/></svg><span>PDFly<i>Tools</i></span></a><button class="sq" id="dClose" type="button" aria-label="Close menu"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <nav>
+      <a href="#tools" data-jump="tools">Tools<svg class="ic"><use href="#i-arrow"/></svg></a>
+      <a href="#usecases">Use cases<svg class="ic"><use href="#i-arrow"/></svg></a>
+      <a href="#how">How it works<svg class="ic"><use href="#i-arrow"/></svg></a>
+      <a href="#faq">FAQ<svg class="ic"><use href="#i-arrow"/></svg></a>
+    </nav>
+    <button class="btn" id="dInstall" type="button" style="background:#2457F5"><svg class="ic"><use href="#i-download"/></svg>Install app</button>
+    <button class="btn" id="dSearch" type="button" style="margin-top:.6rem"><svg class="ic"><use href="#i-search"/></svg>Search tools</button>
+  </div>
+</div>
+
+<div class="cookie" id="cookie" role="dialog" aria-label="Storage notice"><p>We save your theme, favorites and recent tools on this device. See our Cookies Policy for details.</p><div class="row"><button class="ok" id="cookieOk" type="button">Got it</button><button id="cookieMore" type="button">Details</button></div></div>
+
+<div class="overlay" id="installModal"><div class="sheet legal">
+  <button class="x" data-close type="button" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h3>Install PDFly Tools</h3><div class="legal-body" id="installBody"></div>
+</div></div>
+
+<div class="overlay" id="legalModal"><div class="sheet legal">
+  <button class="x" data-close type="button" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h3 id="legalTitle">Legal</h3><div class="legal-body" id="legalText"></div>
+</div></div>
+
+<div class="overlay" id="guideModal"><div class="sheet guide">
+  <button class="x" data-close type="button" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h3>User Guide</h3>
+  <div class="frame"><object data="./user-guide.pdf" type="application/pdf" width="100%" height="100%"><iframe src="./user-guide.pdf" width="100%" height="100%" style="border:0" title="User Guide">Your browser cannot show PDFs inline. Use the download button.</iframe></object></div>
+  <a class="dl" href="./user-guide.pdf" download="PDFly_User_Guide.pdf"><svg class="ic"><use href="#i-download"/></svg> Download PDF</a>
+</div></div>
+
+<script>
+var CATS = {
+  image:{label:'Image Utilities', icon:'fa-image', cls:'c-image'},
+  pdf:{label:'PDF Processing', icon:'fa-file-lines', cls:'c-pdf'},
+  other:{label:'Smart Utilities', icon:'fa-toolbox', cls:'c-other'}
+};
+var ORDER = ['image','pdf','other'];
+var TOOLS = [
+  {c:'image',n:'Enhance Image',i:'fa-wand-magic-sparkles',d:'Clear blurry photos using AI.',k:'upscale hd sharpen'},
+  {c:'image',n:'Resize Image',i:'fa-expand',d:'Change dimensions instantly.',k:'size width height'},
+  {c:'image',n:'Compress Image',i:'fa-compress',d:'Reduce size without quality loss.',k:'shrink kb'},
+  {c:'image',n:'Crop Image',i:'fa-crop-simple',d:'Trim your photos perfectly.',k:'cut trim'},
+  {c:'image',n:'Add Watermark',i:'fa-stamp',d:'Protect images with custom marks.',k:'logo text'},
+  {c:'image',n:'Remove BG',i:'fa-eraser',d:'Erase background via Smart AI.',k:'background transparent'},
+  {c:'image',n:'Convert Image',i:'fa-right-left',d:'Change JPG, PNG, WEBP formats.',k:'jpg png webp format'},
+  {c:'image',n:'Merge Photo Sign',i:'fa-user-group',d:'Merge photo and sign for forms.',k:'signature form'},
+  {c:'image',n:'Add DOB to Photo',i:'fa-id-card-clip',d:'Attach Date of Birth easily.',k:'date birth exam'},
+  {c:'image',n:'Text to Image',i:'fa-font',d:'Create visual text graphics.',k:'quote graphic'},
+  {c:'pdf',n:'Image to PDF',i:'fa-images',d:'Turn pictures into a PDF doc.',k:'jpg png convert'},
+  {c:'pdf',n:'PDF to Image',i:'fa-file-image',d:'Extract pages as JPG/PNG.',k:'jpg png convert'},
+  {c:'pdf',n:'PDF to Text',i:'fa-file-word',d:'Extract text from any PDF.',k:'extract word ocr'},
+  {c:'pdf',n:'Compress PDF',i:'fa-file-zipper',d:'Shrink heavy PDF documents.',k:'reduce size kb mb'},
+  {c:'pdf',n:'Merge PDF',i:'fa-object-ungroup',d:'Combine multiple PDFs together.',k:'join combine'},
+  {c:'pdf',n:'Split PDF',i:'fa-scissors',d:'Extract specific PDF pages.',k:'separate pages'},
+  {c:'pdf',n:'Protect PDF',i:'fa-file-shield',d:'Add password to your PDF.',k:'lock secure password'},
+  {c:'pdf',n:'Unlock PDF',i:'fa-unlock-keyhole',d:'Remove PDF passwords easily.',k:'open password'},
+  {c:'other',n:'Encrypt Text',i:'fa-lock',d:'Hide data with encryption.',k:'secure cipher'},
+  {c:'other',n:'Hide Text',i:'fa-user-secret',d:'Hide text within visible text.',k:'steganography secret'},
+  {c:'other',n:'Image Encryptor',i:'fa-file-shield',d:'Secure and lock your images.',k:'lock photo'},
+  {c:'other',n:'Secret QR Message',i:'fa-comment-sms',d:'Encode secret messages in QR.',k:'qr hidden'},
+  {c:'other',n:'Secure Chat',i:'fa-comments',d:'Private temporary chatting.',k:'message private'},
+  {c:'other',n:'Password Gen',i:'fa-key',d:'Create strong secure passwords.',k:'generator random'},
+  {c:'other',n:'QR Code Maker',i:'fa-qrcode',d:'Make scannable QR codes.',k:'qr generator'},
+  {c:'other',n:'Shorten URL',i:'fa-link',d:'Shorten long web URLs.',k:'link short'},
+  {c:'other',n:'Age Calculator',i:'fa-calculator',d:'Find exact age in days or years.',k:'birthday dob'},
+  {c:'other',n:'Match Birthday',i:'fa-calendar-check',d:'Check birth compatibility.',k:'compatibility'},
+  {c:'other',n:'Unit Converter',i:'fa-ruler-combined',d:'Convert units easily.',k:'length weight temperature'},
+  {c:'other',n:'Word Counter',i:'fa-spell-check',d:'Count text length instantly.',k:'characters text'},
+  {c:'other',n:'Fancy Text',i:'fa-font',d:'Generate stylish social text.',k:'font style instagram'},
+  {c:'other',n:'Email Variant',i:'fa-envelope-circle-check',d:'Generate email variations.',k:'gmail dots'},
+  {c:'other',n:'Biodata Maker',i:'fa-address-card',d:'Create marriage biodata.',k:'resume marriage'},
+  {c:'other',n:'Color Picker',i:'fa-eye-dropper',d:'Get HEX codes easily.',k:'hex rgb colour'}
+];
+function slugify(n){ return n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''); }
+TOOLS.forEach(function(t){ t.s = slugify(t.n); });
+
+function $(s, r){ return (r || document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+
+var state = { cat:'all', q:'' };
+var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var store = {
+  get:function(k, d){ try{ var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set:function(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+state.view = store.get('pdfly-view', 'grid') === 'list' ? 'list' : 'grid';
+
+/* ================= ICONS ================= */
+var FA2IC = {
+  'fa-image':'image','fa-file-lines':'file','fa-toolbox':'toolbox','fa-wand-magic-sparkles':'wand','fa-expand':'expand','fa-compress':'compress',
+  'fa-crop-simple':'crop','fa-stamp':'stamp','fa-eraser':'eraser','fa-right-left':'swap','fa-user-group':'users','fa-id-card-clip':'idcard',
+  'fa-font':'type','fa-images':'images','fa-file-image':'fileimg','fa-file-word':'filetext','fa-file-zipper':'filezip','fa-object-ungroup':'merge',
+  'fa-scissors':'scissors','fa-file-shield':'shieldlock','fa-unlock-keyhole':'unlock','fa-lock':'lock','fa-user-secret':'eyeoff',
+  'fa-comment-sms':'chat','fa-comments':'chat2','fa-key':'key','fa-qrcode':'qr','fa-link':'link','fa-calculator':'calc',
+  'fa-calendar-check':'calcheck','fa-ruler-combined':'ruler','fa-spell-check':'spell','fa-envelope-circle-check':'mail',
+  'fa-address-card':'addr','fa-eye-dropper':'dropper'
+};
+function ico(n, cls){ var k = FA2IC[n] || n; return '<svg class="ic' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + k + '"/></svg>'; }
+TOOLS.forEach(function(t){ if(t.n === 'Image Encryptor') t.i = 'lockimg'; });
+
+/* ================= RENDER ================= */
+var skipAnim = false;
+var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(es){
+  es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+}, {rootMargin:'0px 0px -6% 0px', threshold:.05}) : null;
+function reveal(root){
+  $$('.rv:not(.in)', root).forEach(function(el){ if(io && !reduce) io.observe(el); else el.classList.add('in'); });
+}
+function favs(){ return store.get('pdfly-fav', []); }
+function cardHTML(t, fav, i){
+  return '<article class="card rv' + (skipAnim ? ' in' : '') + ' ' + CATS[t.c].cls + '" style="--i:' + i + '">' +
+    '<a class="cover" href="' + t.s + '.html" data-tool="' + t.s + '" aria-label="Open ' + t.n + '"></a>' +
+    '<span class="tile">' + ico(t.i) + '</span>' +
+    '<div class="txt"><h3>' + t.n + '</h3><p>' + t.d + '</p></div>' +
+    '<button class="star' + (fav ? ' on' : '') + '" type="button" data-fav="' + t.s + '" aria-pressed="' + fav + '" aria-label="' + (fav ? 'Remove ' : 'Add ') + t.n + (fav ? ' from favorites' : ' to favorites') + '">' + ico('star') + '</button></article>';
+}
+function secHTML(cls, icon, label, list, fv){
+  return '<section class="sec ' + cls + '"><div class="sec-head"><span class="ico">' + ico(icon) + '</span><h2>' + label + '</h2><span class="ct">' + list.length + '</span></div>' +
+    '<div class="grid">' + list.map(function(t, i){ return cardHTML(t, fv.indexOf(t.s) > -1, i); }).join('') + '</div></section>';
+}
+function render(){
+  var q = state.q.trim().toLowerCase(), fv = favs(), html = '', total = 0;
+  if(state.cat === 'all' && !q && fv.length){
+    var fl = fv.map(function(s){ return TOOLS.filter(function(t){ return t.s === s; })[0]; }).filter(Boolean);
+    if(fl.length) html += secHTML('c-fav', 'star', 'Favorites', fl, fv);
+  }
+  ORDER.forEach(function(cat){
+    if(state.cat !== 'all' && state.cat !== cat) return;
+    var list = TOOLS.filter(function(t){
+      return t.c === cat && (!q || (t.n + ' ' + t.d + ' ' + t.k).toLowerCase().indexOf(q) !== -1);
+    });
+    if(!list.length) return;
+    total += list.length;
+    html += secHTML(CATS[cat].cls, CATS[cat].icon, CATS[cat].label, list, fv);
+  });
+  $('#sections').innerHTML = html;
+  $('#empty').classList.toggle('show', total === 0);
+  $('#tabInfo').textContent = q ? (total + ' result' + (total === 1 ? '' : 's') + ' for "' + state.q.trim() + '"') : ('Showing ' + total + ' tools');
+  renderRecent();
+  reveal($('#sections'));
+}
+function renderRecent(){
+  var ids = store.get('pdfly-recent', []);
+  var show = ids.length && state.cat === 'all' && !state.q.trim();
+  $('#recent').classList.toggle('show', !!show);
+  if(!show) return;
+  $('#recentList').innerHTML = ids.slice(0, 4).map(function(s){
+    return TOOLS.filter(function(t){ return t.s === s; })[0];
+  }).filter(Boolean).map(function(t){
+    return '<a class="rrow ' + CATS[t.c].cls + '" href="' + t.s + '.html" data-tool="' + t.s + '"><span class="ri">' + ico(t.i) + '</span>' + t.n + ico('arrow') + '</a>';
+  }).join('');
+}
+
+/* ================= FILTERS / VIEW / FAVORITES ================= */
+function moveSeg(){}
+function markActive(){
+  $$('#seg button').forEach(function(b){
+    var on = b.dataset.cat === state.cat;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on);
+  });
+  moveSeg();
+}
+function setView(v){
+  state.view = v; store.set('pdfly-view', v);
+  document.body.setAttribute('data-view', v);
+  $$('.view button').forEach(function(b){
+    var on = b.dataset.view === v;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on);
+  });
+}
+function toggleFav(s){
+  var f = favs(), i = f.indexOf(s), t = TOOLS.filter(function(x){ return x.s === s; })[0];
+  if(i > -1){ f.splice(i, 1); toast('Removed from favorites', 'star', 1600); }
+  else { f.push(s); toast((t ? t.n : 'Tool') + ' added to favorites', 'star', 1800); }
+  store.set('pdfly-fav', f);
+  skipAnim = true; render(); skipAnim = false;
+}
+function headerOffset(){ return $('.top').offsetHeight + $('#filters').offsetHeight + 8; }
+function scrollToTools(){
+  var y = $('#tools').getBoundingClientRect().top + window.pageYOffset - headerOffset();
+  window.scrollTo({top:Math.max(0, y), behavior: reduce ? 'auto' : 'smooth'});
+}
+function setCat(cat, scroll){
+  state.cat = cat;
+  if(cat !== 'all' && state.q){ state.q = ''; $('#q').value = ''; $('#find').classList.remove('has'); }
+  markActive(); render();
+  if(scroll !== false) scrollToTools();
+}
+document.addEventListener('click', function(e){
+  var f = e.target.closest('[data-fav]');
+  if(f){ e.preventDefault(); toggleFav(f.dataset.fav); return; }
+  var v = e.target.closest('.view button[data-view]');
+  if(v){ setView(v.dataset.view); return; }
+  var c = e.target.closest('[data-cat]');
+  if(c){ e.preventDefault(); setCat(c.dataset.cat); return; }
+  var g = e.target.closest('[data-go]');
+  if(g){ setCat(g.dataset.go); return; }
+  var a = e.target.closest('[data-tool]');
+  if(!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
+  e.preventDefault();
+  openTool(a.dataset.tool);
+});
+
+/* ================= SEARCH ================= */
+var qTimer;
+function focusSearch(){ window.scrollTo({top:0, behavior:'smooth'}); setTimeout(function(){ try{ $('#q').focus({preventScroll:true}); }catch(err){ $('#q').focus(); } }, 350); }
+$('#q').addEventListener('input', function(e){
+  $('#find').classList.toggle('has', e.target.value.length > 0);
+  clearTimeout(qTimer);
+  qTimer = setTimeout(function(){
+    state.q = e.target.value;
+    if(state.q && state.cat !== 'all') state.cat = 'all';
+    markActive(); skipAnim = true; render(); skipAnim = false;
+    if(state.q){
+      var y = $('#tools').getBoundingClientRect().top + window.pageYOffset - headerOffset();
+      if(y > window.pageYOffset + 40) window.scrollTo({top:y, behavior: reduce ? 'auto' : 'smooth'});
+    }
+  }, 110);
+});
+$('#q').addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    clearTimeout(qTimer);
+    state.q = $('#q').value;
+    var q = state.q.trim().toLowerCase();
+    if(!q) return;
+    var hit = TOOLS.filter(function(t){ return (t.n + ' ' + t.d + ' ' + t.k).toLowerCase().indexOf(q) !== -1; })[0];
+    if(hit){ openTool(hit.s); } else { render(); }
+    $('#q').blur();
+  }
+});
+$('#goSearch').addEventListener('click', function(){
+  clearTimeout(qTimer);
+  state.q = $('#q').value;
+  if(state.q && state.cat !== 'all') state.cat = 'all';
+  markActive(); render(); scrollToTools();
+});
+$('#ctaSearch').addEventListener('click', openPalette);
+function clearSearch(){ $('#q').value = ''; state.q = ''; $('#find').classList.remove('has'); markActive(); render(); }
+$('#clearQ').addEventListener('click', function(){ clearSearch(); $('#q').focus(); });
+$('#resetSearch').addEventListener('click', function(){ state.cat = 'all'; clearSearch(); });
+document.addEventListener('keydown', function(e){
+  var tag = (document.activeElement && document.activeElement.tagName) || '';
+  var typing = /input|textarea/i.test(tag);
+  if(e.key === '/' && !typing){ e.preventDefault(); focusSearch(); }
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){ e.preventDefault(); openPalette(); }
+  if(e.key === 'Escape'){ closeModals(); closeDrawer(); }
+});
+
+/* ================= OPEN A TOOL ================= */
+function openTool(s){
+  var t = TOOLS.filter(function(x){ return x.s === s; })[0];
+  if(!t) return;
+  var rec = store.get('pdfly-recent', []).filter(function(x){ return x !== s; });
+  rec.unshift(s);
+  store.set('pdfly-recent', rec.slice(0, 6));
+  toast('Opening ' + t.n, 'spinner', 1800);
+  document.body.classList.add('leaving');
+  setTimeout(function(){ window.location.href = s + '.html'; }, 250);
+}
+window.addEventListener('pageshow', function(){ document.body.classList.remove('leaving'); });
+$('#clearRecent').addEventListener('click', function(){ store.set('pdfly-recent', []); renderRecent(); toast('History cleared'); });
+
+/* ================= THEME ================= */
+function isDark(){ return document.documentElement.getAttribute('data-theme') === 'dark'; }
+function applyTheme(dark, save){
+  if(dark) document.documentElement.setAttribute('data-theme','dark'); else document.documentElement.removeAttribute('data-theme');
+  $('#themeIcon').innerHTML = '<use href="#i-' + (dark ? 'sun' : 'moon') + '"/>';
+  $('#metaTheme').content = dark ? '#16286A' : '#1B49D6';
+  if(save){ try{ localStorage.setItem('pdfly-theme', dark ? 'dark' : 'light'); }catch(e){} }
+}
+$('#themeBtn').addEventListener('click', function(){
+  var next = !isDark();
+  applyTheme(next, true);
+  toast(next ? 'Dark mode on' : 'Light mode on', next ? 'moon' : 'sun', 1600);
+});
+try{
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e){
+    var saved = null; try{ saved = localStorage.getItem('pdfly-theme'); }catch(err){}
+    if(!saved) applyTheme(e.matches, false);
+  });
+}catch(e){}
+
+/* ================= MODALS ================= */
+var LEGAL = {
+  privacy:{title:"Privacy Policy",content:"<h4>1. Information Gathering and Usage</h4><p>At PDFly Tools, your privacy is our highest priority. We do not require registration or personal data to use our utility tools. Any file uploaded for processing (Images, PDFs) is temporarily held in secure server memory strictly for execution.</p><h4>2. Data Security &amp; Deletion</h4><p>We employ enterprise-grade security protocols. <strong>All user files are instantly and irreversibly deleted</strong> from our servers immediately after processing. We do not store, view, or distribute your files under any circumstances.</p>"},
+  terms:{title:"Terms of Service",content:"<h4>1. Acceptance of Terms</h4><p>By accessing and utilizing PDFly Tools, you accept and agree to be bound by the terms and provision of this agreement.</p><h4>2. Appropriate Usage</h4><p>You agree to use PDFly Tools only for lawful purposes. You are strictly prohibited from using our services to facilitate the creation, distribution, or manipulation of illegal material without authorization.</p>"},
+  cookies:{title:"Cookies Policy",content:"<h4>1. Strictly Necessary Cookies</h4><p>PDFly Tools utilizes local storage and essential browser cookies solely to provide a seamless user experience. This includes saving your UI preferences, such as retaining Dark Mode or Light Mode across your visits.</p>"},
+  disclaimer:{title:"Disclaimer",content:"<h4>1. Service Reliability</h4><p>The tools and utilities provided on PDFly Tools are offered on an \"as is\" and \"as available\" basis. While we strive for 100% accuracy and uptime, we make no representations or warranties of any kind about the completeness, accuracy, reliability, or availability of the digital tools.</p>"}
+};
+function closeModals(){ $$('.overlay').forEach(function(o){ o.classList.remove('active'); }); document.body.style.overflow = ''; }
+function openModal(id){ closeModals(); $('#' + id).classList.add('active'); document.body.style.overflow = 'hidden'; }
+$('#openProfile').addEventListener('click', function(){ openModal('profileModal'); });
+$('#openContact').addEventListener('click', function(){ openModal('contactModal'); });
+$('#openGuide').addEventListener('click', function(){ openModal('guideModal'); });
+function openLegal(k){ var d = LEGAL[k]; $('#legalTitle').textContent = d.title; $('#legalText').innerHTML = d.content; openModal('legalModal'); }
+$$('[data-legal]').forEach(function(a){ a.addEventListener('click', function(){ openLegal(a.dataset.legal); }); });
+$$('[data-close]').forEach(function(b){ b.addEventListener('click', closeModals); });
+$$('.overlay').forEach(function(o){ o.addEventListener('click', function(e){ if(e.target === o) closeModals(); }); });
+$('#avatarImg').addEventListener('error', function(){ $('#avatar').textContent = 'GT'; });
+
+/* ================= TOAST ================= */
+var toastTimer;
+function toast(msg, icon, ms){
+  var t = $('#toast'), n = icon || 'check';
+  $('#toastMsg').textContent = msg;
+  $('#toastIc').innerHTML = '<use href="#i-' + (FA2IC[n] || n) + '"/>';
+  $('#toastIc').setAttribute('class', 'ic' + (n === 'spinner' ? ' spin' : ''));
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, ms || 2400);
+}
+
+/* ================= SCROLL UI / HERO FIT ================= */
+var ticking = false;
+function onScroll(){
+  var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+  $('#progress').style.width = (max > 0 ? (window.pageYOffset / max * 100) : 0) + '%';
+  $('#toTop').classList.toggle('show', window.pageYOffset > 600);
+  $('#top').classList.toggle('scrolled', window.pageYOffset > 8);
+  ticking = false;
+}
+window.addEventListener('scroll', function(){ if(!ticking){ ticking = true; requestAnimationFrame(onScroll); } }, {passive:true});
+$('#toTop').addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+function fitStage(){}
+
+/* ================= PWA ================= */
+var deferred = null;
+var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+var iOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+function showInstall(on){ $('#installTop').classList.toggle('show', on); var d = $('#dInstall'); if(d) d.style.display = on ? '' : 'none'; var f = $('#footInstall'); if(f) f.parentNode.style.display = on ? '' : 'none'; }
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; if(!standalone) showInstall(true); });
+window.addEventListener('appinstalled', function(){ deferred = null; showInstall(false); toast('PDFly installed', 'check', 3000); });
+function installHelp(){
+  var ua = navigator.userAgent, secure = window.isSecureContext && /^https?:$/.test(location.protocol);
+  var inApp = /FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|MicroMessenger|; wv\)|GSA\//i.test(ua);
+  var h;
+  if(!secure){
+    h = '<h4>Host the site on HTTPS first</h4><p>You are opening PDFly from a local file or a chat attachment. Browsers allow installing a website only when it is served over HTTPS.</p>' +
+        '<ol><li>Upload the PDFly files to a free host such as GitHub Pages, Netlify or Cloudflare Pages.</li><li>Open the https link in Chrome (Android) or Safari (iPhone).</li><li>The Install button will then install the app.</li></ol>';
+  } else if(inApp){
+    h = '<h4>Open in your main browser</h4><p>Apps like WhatsApp and Instagram open links in a small built-in browser that cannot install websites.</p><ol><li>Tap the menu and choose Open in Chrome or Open in Safari.</li><li>Tap Install again.</li></ol>';
+  } else if(iOS){
+    h = '<h4>Install on iPhone or iPad</h4><ol><li>Open this page in Safari.</li><li>Tap the Share button.</li><li>Choose Add to Home Screen, then tap Add.</li></ol>';
+  } else if(/Android/i.test(ua)){
+    h = '<h4>Install on Android</h4><ol><li>Open this page in Chrome.</li><li>Tap the three dots menu at the top right.</li><li>Tap Install app (or Add to Home screen), then confirm.</li></ol><p>If you do not see it, the app may already be installed, or wait a few seconds after the page loads and try again.</p>';
+  } else {
+    h = '<h4>Install on your computer</h4><ol><li>Open this page in Chrome or Edge.</li><li>Click the install icon at the right end of the address bar, or open the browser menu and choose Install PDFly Tools.</li><li>Confirm to add it to your apps.</li></ol>';
+  }
+  $('#installBody').innerHTML = h;
+  openModal('installModal');
+}
+function doInstall(){
+  if(deferred){
+    var d = deferred; deferred = null;
+    d.prompt();
+    d.userChoice.then(function(r){ if(r.outcome === 'accepted') showInstall(false); });
+  } else { installHelp(); }
+}
+$('#installTop').addEventListener('click', doInstall);
+$('#dInstall').addEventListener('click', function(){ closeDrawer(); doInstall(); });
+$('#footInstall').addEventListener('click', doInstall);
+showInstall(!standalone);
+if('serviceWorker' in navigator && window.isSecureContext && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
+window.addEventListener('offline', function(){ toast('You are offline. Saved pages still work.', 'wifi', 3200); });
+window.addEventListener('online', function(){ toast('Back online', 'wifi', 1800); });
+
+
+/* ================= COMMAND PALETTE ================= */
+var palSel = 0, palItems = [];
+var PAL_ACTIONS = [
+  {n:'Toggle dark mode', d:'Switch between light and dark', i:'moon', run:function(){ $('#themeBtn').click(); }},
+  {n:'Share PDFly Tools', d:'Send the link to a friend', i:'send', run:function(){ shareSite(); }},
+  {n:'Contact us', d:'Send a message', i:'mail', run:function(){ openModal('contactModal'); }},
+  {n:'User guide', d:'Read the PDF guide', i:'file', run:function(){ openModal('guideModal'); }},
+  {n:'Privacy Policy', d:'How your files are handled', i:'shield', run:function(){ openLegal('privacy'); }}
+];
+function palMatch(t, q){ return (t.n + ' ' + t.d + ' ' + t.k).toLowerCase().indexOf(q) !== -1; }
+function palBuild(){
+  var q = $('#palQ').value.trim().toLowerCase(), out = [];
+  if(q){
+    TOOLS.filter(function(t){ return palMatch(t, q); }).slice(0, 8).forEach(function(t){ out.push({h:null, t:t}); });
+    PAL_ACTIONS.filter(function(a){ return (a.n + ' ' + a.d).toLowerCase().indexOf(q) !== -1; }).forEach(function(a){ out.push({a:a}); });
+  } else {
+    var seen = {};
+    store.get('pdfly-recent', []).slice(0, 4).forEach(function(s){ var t = TOOLS.filter(function(x){ return x.s === s; })[0]; if(t && !seen[s]){ seen[s] = 1; out.push({t:t, g:'Recent'}); } });
+    favs().slice(0, 3).forEach(function(s){ var t = TOOLS.filter(function(x){ return x.s === s; })[0]; if(t && !seen[s]){ seen[s] = 1; out.push({t:t, g:'Favorites'}); } });
+    if(!out.length) TOOLS.slice(0, 5).forEach(function(t){ out.push({t:t, g:'Suggested'}); });
+    PAL_ACTIONS.forEach(function(a, i){ out.push({a:a, g:i === 0 ? 'Actions' : null}); });
+  }
+  palItems = out;
+  if(palSel >= out.length) palSel = 0;
+}
+function palRender(){
+  palBuild();
+  if(!palItems.length){ $('#palList').innerHTML = '<div class="pal-empty">No matches. Try a shorter word.</div>'; return; }
+  var html = '', lastG = null;
+  palItems.forEach(function(it, i){
+    if(it.g && it.g !== lastG){ html += '<div class="pal-h">' + it.g + '</div>'; lastG = it.g; }
+    var sel = i === palSel ? ' sel' : '';
+    if(it.t){
+      html += '<button type="button" role="option" class="pal-item ' + CATS[it.t.c].cls + sel + '" data-pi="' + i + '"><span class="pi">' + ico(it.t.i) + '</span><span><b>' + it.t.n + '</b><small>' + it.t.d + '</small></span><span class="pt">' + CATS[it.t.c].label.split(' ')[0] + '</span></button>';
+    } else {
+      html += '<button type="button" role="option" class="pal-item' + sel + '" data-pi="' + i + '"><span class="pi">' + ico(it.a.i) + '</span><span><b>' + it.a.n + '</b><small>' + it.a.d + '</small></span><span class="pt">Action</span></button>';
+    }
+  });
+  $('#palList').innerHTML = html;
+  var s = $('#palList .sel'); if(s && s.scrollIntoView) s.scrollIntoView({block:'nearest'});
+}
+function palRun(i){
+  var it = palItems[i]; if(!it) return;
+  closeModals();
+  if(it.t) openTool(it.t.s); else setTimeout(it.a.run, 120);
+}
+function openPalette(){
+  closeDrawer(); palSel = 0; $('#palQ').value = '';
+  openModal('palModal'); palRender();
+  setTimeout(function(){ $('#palQ').focus(); }, 60);
+}
+$('#palQ').addEventListener('input', function(){ palSel = 0; palRender(); });
+$('#palQ').addEventListener('keydown', function(e){
+  if(e.key === 'ArrowDown'){ e.preventDefault(); palSel = (palSel + 1) % Math.max(1, palItems.length); palRender(); }
+  else if(e.key === 'ArrowUp'){ e.preventDefault(); palSel = (palSel - 1 + palItems.length) % Math.max(1, palItems.length); palRender(); }
+  else if(e.key === 'Enter'){ e.preventDefault(); palRun(palSel); }
+});
+$('#palList').addEventListener('click', function(e){ var b = e.target.closest('[data-pi]'); if(b) palRun(+b.dataset.pi); });
+$('#palList').addEventListener('mousemove', function(e){
+  var b = e.target.closest('[data-pi]'); if(!b || +b.dataset.pi === palSel) return;
+  palSel = +b.dataset.pi; $$('#palList .pal-item').forEach(function(x){ x.classList.toggle('sel', x === b); });
+});
+$('#palBtn').addEventListener('click', openPalette);
+$('#ann').addEventListener('click', openPalette);
+
+/* ================= MOBILE MENU ================= */
+function openDrawer(){ $('#drawer').classList.add('open'); $('#drawer').setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; }
+function closeDrawer(){ var d = $('#drawer'); if(!d.classList.contains('open')) return; d.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
+$('#menuBtn').addEventListener('click', openDrawer);
+$('#dClose').addEventListener('click', closeDrawer);
+$('#dBk').addEventListener('click', closeDrawer);
+$('#dSearch').addEventListener('click', openPalette);
+$$('#drawer nav a').forEach(function(a){ a.addEventListener('click', closeDrawer); });
+$$('[data-jump="tools"]').forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); closeDrawer(); scrollToTools(); }); });
+
+/* ================= SHARE / CONTACT FORM / COOKIE NOTICE ================= */
+function shareSite(){
+  var data = {title:'PDFly Tools', text:'Free image, PDF and utility tools', url:location.href.split('#')[0]};
+  if(navigator.share){ navigator.share(data).catch(function(){}); }
+  else if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(data.url).then(function(){ toast('Link copied', 'link'); }, function(){ toast('Copy the address bar link to share'); }); }
+  else { toast('Copy the address bar link to share'); }
+}
+$('#ctaShare').addEventListener('click', shareSite);
+$('#footShare').addEventListener('click', shareSite);
+$('#faqContact').addEventListener('click', function(){ openModal('contactModal'); });
+$('#cForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var body = 'Name: ' + $('#cName').value + '\nEmail: ' + $('#cMail').value + '\n\n' + $('#cMsg').value;
+  window.location.href = 'mailto:pdflytools@gmail.com?subject=' + encodeURIComponent('PDFly Tools message') + '&body=' + encodeURIComponent(body);
+  toast('Opening your email app', 'mail', 2600);
+});
+(function(){
+  if(store.get('pdfly-consent', false)) return;
+  setTimeout(function(){ $('#cookie').classList.add('show'); }, 2200);
+  $('#cookieOk').addEventListener('click', function(){ store.set('pdfly-consent', true); $('#cookie').classList.remove('show'); });
+  $('#cookieMore').addEventListener('click', function(){ openLegal('cookies'); });
+})();
+
+/* ================= USE CASES / NAV HIGHLIGHT ================= */
+var UC = {
+  students:['Resize Image','Compress Image','Merge Photo Sign','Add DOB to Photo','Image to PDF'],
+  office:['Merge PDF','Split PDF','Compress PDF','Protect PDF','PDF to Text'],
+  creators:['Enhance Image','Add Watermark','Remove BG','QR Code Maker','Password Gen']
+};
+function ucFill(){
+  Object.keys(UC).forEach(function(k){
+    $('#uc-' + k + ' .uc-list').innerHTML = UC[k].map(function(n){
+      var t = TOOLS.filter(function(x){ return x.n === n; })[0]; if(!t) return '';
+      return '<a class="rrow ' + CATS[t.c].cls + '" href="' + t.s + '.html" data-tool="' + t.s + '"><span class="ri">' + ico(t.i) + '</span><span><b>' + t.n + '</b><small>' + t.d + '</small></span>' + ico('arrow') + '</a>';
+    }).join('');
+  });
+}
+$$('.uc-tabs button').forEach(function(b){
+  b.addEventListener('click', function(){
+    $$('.uc-tabs button').forEach(function(x){ x.classList.toggle('active', x === b); x.setAttribute('aria-selected', x === b); });
+    $$('.uc-panel').forEach(function(p){ p.classList.toggle('on', p.id === 'uc-' + b.dataset.uc); });
+  });
+});
+if('IntersectionObserver' in window){
+  var navIO = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ $$('.nav-links a').forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id); }); } });
+  }, {rootMargin:'-45% 0px -50% 0px'});
+  ['tools','usecases','how','faq'].forEach(function(id){ var el = document.getElementById(id); if(el) navIO.observe(el); });
+}
+
+/* ================= INIT ================= */
+(function init(){
+  applyTheme(isDark(), false);
+  setView(state.view);
+  var counts = { all: TOOLS.length };
+  ORDER.forEach(function(c){ counts[c] = TOOLS.filter(function(t){ return t.c === c; }).length; });
+  Object.keys(counts).forEach(function(k){ var el = $('#n-' + k); if(el) el.textContent = counts[k]; });
+  var p = new URLSearchParams(window.location.search).get('cat');
+  if(p && CATS[p]) state.cat = p;
+  markActive(); render(); ucFill(); reveal(); onScroll(); fitStage();
+  requestAnimationFrame(moveSeg);
+  window.addEventListener('resize', function(){ moveSeg(); fitStage(); });
+  window.addEventListener('orientationchange', function(){ setTimeout(function(){ moveSeg(); fitStage(); }, 250); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(moveSeg);
+  if(p && CATS[p]) setTimeout(scrollToTools, 300);
+})();
+</script>
+</body>
+</html>

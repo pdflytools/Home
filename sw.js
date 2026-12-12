@@ -1,9 +1,10 @@
 /* PDFly Tools service worker: offline shell + runtime caching */
-const VERSION = 'pdfly-v11';
+const VERSION = 'pdfly-v17';
 const SHELL = [
   './',
   './index.html',
-  './manifest.webmanifest',
+  './resize-image.html',
+  './manifest.json',
   './icon-192.png',
   './icon-512.png',
   './icon.svg'

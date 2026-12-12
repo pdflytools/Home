@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" id="metaVp">
+<meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PDFly Tools | Image, PDF & Smart Utilities</title>
 <meta name="description" content="PDFly Tools is a fast suite for image editing, PDF formatting and smart digital utilities.">
 <meta name="keywords" content="PDF Tools, Image Editor, Password Generator, Format Converter, Web Tools">
@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#1B49D6" id="metaTheme">
 
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -29,26 +29,27 @@
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <script>
-/* Device mode before first paint: framed preview flag + saved Desktop mode on phones */
-(function(){
-  try{
-    var de = document.documentElement;
-    if(window.self !== window.top && /[?&]frame=1/.test(location.search)) de.classList.add('in-frame');
-    var phone = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) <= 820;
-    if(phone && JSON.parse(localStorage.getItem('pdfly-mode') || '""') === 'desktop' && !de.classList.contains('in-frame')){
-      document.getElementById('metaVp').setAttribute('content', 'width=1200');
-      de.classList.add('force-desktop');
-    }
-  }catch(e){}
-})();
-</script>
-<script>
 /* Theme before first paint: saved choice, otherwise the device setting */
 (function(){
   try{
     var s = localStorage.getItem('pdfly-theme');
     var dark = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
     if(dark) document.documentElement.setAttribute('data-theme','dark');
+  }catch(e){}
+})();
+</script>
+
+<script>
+try{ if(localStorage.getItem('pdfly-calm') === '1') document.documentElement.classList.add('calm'); }catch(e){}
+</script>
+<script>
+/* Desktop mode on a phone: ask the browser for a wide layout before the first paint */
+(function(){
+  try{
+    var m = JSON.parse(localStorage.getItem('pdfly-mode'));
+    if(m === 'desktop' && Math.min(screen.width, screen.height) < 700 && window.self === window.top){
+      document.getElementById('vp').setAttribute('content', 'width=1200');
+    }
   }catch(e){}
 })();
 </script>
@@ -102,7 +103,6 @@ h1,h2,h3{font-weight:700;letter-spacing:-.025em}
 .top.scrolled{background:var(--bg);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(1.5) blur(1rem);backdrop-filter:saturate(1.5) blur(1rem);border-bottom-color:var(--line)}
 .top .wrap{height:var(--bar);display:flex;align-items:center;justify-content:space-between;gap:0.75rem}
 .brand{display:flex;align-items:center;gap:0.625rem;font-weight:800;font-size:1.2rem;letter-spacing:-.045em;transition:color .3s}
-.top .brand{font-size:1rem;gap:.5rem;flex:none}
 .brand svg.lg{width:2.125rem;height:2.125rem;display:block;transition:transform .5s var(--ease)}
 .brand:hover svg.lg{transform:rotate(-8deg) scale(1.06)}
 .brand i{font-style:normal;color:var(--blue);transition:color .3s}
@@ -369,8 +369,7 @@ a.contact:hover{border-color:var(--blue)}
 .sq .tx{display:none}
 @media (min-width:760px){.sq .tx{display:inline}}
 @media (max-width:759px){.sq kbd{display:none}}
-.menu-btn{padding:0}
-@media (min-width:900px){.nav-links{display:flex}.menu-btn{display:none}}
+@media (min-width:900px){.nav-links{display:flex}}
 .ann{display:inline-flex;align-items:center;gap:0.625rem;padding:0.3125rem 0.875rem 0.3125rem 0.3125rem;margin-bottom:1.375rem;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.34);-webkit-backdrop-filter:blur(0.625rem);backdrop-filter:blur(0.625rem);color:#fff;font-size:.84rem;font-weight:600;animation:rise .8s var(--ease) .05s backwards;transition:background .25s,transform .25s var(--ease)}
 .ann:hover{background:rgba(255,255,255,.24);transform:translateY(-1px)}
 .ann .atag{padding:3px 0.6875rem;border-radius:999px;background:#fff;color:#1B49D6;font-size:.72rem;font-weight:700}
@@ -401,17 +400,6 @@ a.contact:hover{border-color:var(--blue)}
 .pal-foot{display:flex;gap:1.125rem;flex-wrap:wrap;padding:0.75rem 1.25rem;border-top:1px solid var(--line);font-size:.78rem;color:var(--faint)}
 .pal-foot span{display:inline-flex;align-items:center;gap:0.375rem}
 
-.drawer{position:fixed;inset:0;z-index:6500;pointer-events:none}
-.d-bk{position:absolute;inset:0;background:rgba(5,7,10,.55);opacity:0;transition:opacity .3s}
-.d-pn{position:absolute;top:0;right:0;bottom:0;width:min(88vw,22.5rem);display:flex;flex-direction:column;padding:calc(1.125rem + env(safe-area-inset-top,0px)) 1.25rem calc(1.25rem + env(safe-area-inset-bottom,0px));background:var(--card);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .45s var(--ease)}
-.drawer.open{pointer-events:auto}
-.drawer.open .d-bk{opacity:1}
-.drawer.open .d-pn{transform:none}
-.d-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.125rem}
-.d-pn nav a{display:flex;align-items:center;justify-content:space-between;padding:1.125rem 0.25rem;border-bottom:1px solid var(--line);font-size:1.3rem;font-weight:700;letter-spacing:-.03em}
-.d-pn nav a .ic{color:var(--faint)}
-.d-pn #dSearch{margin-top:auto}
-.d-pn .btn{justify-content:center;background:var(--blue)}
 
 .fld{display:grid;gap:0.375rem;margin-bottom:0.875rem}
 .fld label{font-size:.82rem;font-weight:600;color:var(--mut)}
@@ -430,9 +418,168 @@ a.contact:hover{border-color:var(--blue)}
 .cookie button:active{transform:scale(.95)}
 .cookie .ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
+
+/* ================= MODE SWITCH / SARKARI HUB ================= */
+.modes{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--card);transition:background .3s,border-color .3s}
+.modes button{height:2.25rem;min-width:2.25rem;padding:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:.45rem;font-size:1.05rem;font-weight:600;color:var(--mut);transition:background .25s,color .25s,transform .25s var(--ease)}
+.modes button:active{transform:scale(.9)}
+.modes button.active{background:var(--ink);color:var(--bg)}
+.modes .tx{display:none;font-size:.82rem}
+@media (min-width:1280px){.modes button{padding:0 .85rem}.modes .tx{display:inline}}
+.top:not(.scrolled) .modes{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.top:not(.scrolled) .modes button{color:rgba(255,255,255,.85)}
+.top:not(.scrolled) .modes button.active{background:#fff;color:#1B49D6}
+.dot{width:.5rem;height:.5rem;border-radius:50%;background:#2DC48D;flex:none;animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(45,196,141,.55)}70%,100%{box-shadow:0 0 0 .55rem rgba(45,196,141,0)}}
+.shbtn{display:none}
+@media (min-width:760px){.shbtn{display:inline-flex}}
+.annrow{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.375rem}
+.annrow .ann{margin-bottom:0}
+.ann.green .atag{background:#9FF0C9;color:#0B3B28}
+.shub{padding:clamp(2rem,5vw,4.5rem) 0 0}
+.shub-box{position:relative;overflow:hidden;display:grid;gap:2rem;padding:clamp(1.5rem,4vw,3.5rem);border-radius:clamp(1.6rem,3vw,2.75rem);background:#0B1226;color:#fff;border:1px solid rgba(255,255,255,.08)}
+.shub-box::before{content:'';position:absolute;width:26rem;height:26rem;border-radius:50%;background:rgba(36,87,245,.3);right:-9rem;top:-12rem;pointer-events:none}
+.shub-box::after{content:'';position:absolute;width:14rem;height:14rem;border-radius:50%;background:rgba(14,159,110,.16);left:-5rem;bottom:-8rem;pointer-events:none}
+.shub-copy,.shub-list{position:relative;z-index:1}
+.shub-badge{display:inline-flex;align-items:center;gap:.55rem;padding:.35rem .95rem;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);font-size:.78rem;font-weight:600}
+.shub-copy h2{font-size:clamp(2.1rem,5.4vw,3.8rem);line-height:1;letter-spacing:-.05em;font-weight:800;margin:1rem 0 .85rem}
+.shub-copy p{color:rgba(255,255,255,.74);max-width:44ch}
+.shub-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.4rem 0 1.8rem}
+.shub-chips span{padding:.4rem 1rem;border-radius:999px;border:1px solid rgba(255,255,255,.24);font-weight:600;font-size:.88rem}
+.shub-copy .btn{background:#fff;color:#0F1419}
+.shub-copy .btn:hover{background:#fff;box-shadow:0 12px 24px -12px rgba(0,0,0,.7)}
+.shub-list{display:grid;gap:.7rem;align-content:center}
+.shub-row{display:flex;align-items:center;gap:1rem;padding:1rem 1.1rem;border-radius:1.4rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);transition:background .25s,transform .3s var(--ease),border-color .25s}
+.shub-row .si{width:3.1rem;height:3.1rem;border-radius:1rem;display:grid;place-items:center;font-size:1.3rem;color:#fff;flex:none}
+.shub-row b{display:block;font-size:1.04rem;letter-spacing:-.015em}
+.shub-row small{display:block;color:rgba(255,255,255,.64);font-size:.85rem;line-height:1.35}
+.shub-row>.ic{margin-left:auto;font-size:1.15rem;color:rgba(255,255,255,.6);transition:transform .3s var(--ease)}
+@media (hover:hover){.shub-row:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.32);transform:translateX(.3rem)}.shub-row:hover>.ic{transform:translate(.2rem,-.2rem)}}
+@media (min-width:900px){.shub-box{grid-template-columns:1.1fr .9fr;align-items:center}}
+#phoneStage{position:fixed;inset:0;z-index:8000;display:flex;align-items:center;justify-content:center;background:var(--bg2)}
+.ps-phone{width:min(27rem,92vw);height:min(94vh,58rem);padding:.7rem;border-radius:3.2rem;background:#0F1419;box-shadow:0 40px 80px -30px rgba(15,20,25,.6),inset 0 0 0 2px #2A313B}
+.ps-phone iframe{display:block;width:100%;height:100%;border:0;border-radius:2.5rem;background:var(--bg)}
+.ps-exit{position:absolute;top:1.25rem;right:1.25rem;display:inline-flex;align-items:center;gap:.5rem;height:2.75rem;padding:0 1.2rem;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;font-size:.9rem}
+.ps-note{position:absolute;left:clamp(1.25rem,4vw,3.5rem);top:50%;transform:translateY(-50%);max-width:16rem;color:var(--mut);font-size:.95rem;display:none}
+.ps-note b{display:block;color:var(--ink);font-size:1.4rem;letter-spacing:-.03em;margin-bottom:.4rem}
+@media (min-width:1100px){.ps-note{display:block}}
+
+
+/* ================= PREMIUM MOTION ================= */
+.orb{position:absolute;border-radius:50%;pointer-events:none;z-index:-1;filter:blur(2.5rem);animation:drift 16s ease-in-out infinite alternate}
+.o1{width:26rem;height:26rem;right:-6rem;top:-4rem;background:rgba(255,255,255,.28)}
+.o2{width:22rem;height:22rem;left:-5rem;bottom:4rem;background:rgba(120,170,255,.45);animation-duration:21s;animation-delay:-6s}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(3rem,2.2rem,0) scale(1.18)}}
+.hero-in{opacity:calc(1 - var(--hp,0));transform:translateY(calc(var(--hp,0) * 2.5rem))}
+.collage .fw{translate:calc(var(--px,0) * var(--k,1) * 1.1rem) calc(var(--py,0) * var(--k,1) * 1.1rem);transition:translate .35s var(--ease)}
+.cue{position:absolute;left:50%;bottom:1.4rem;width:2.1rem;height:3.3rem;margin-left:-1.05rem;border:2px solid var(--ink);border-radius:1.3rem;opacity:.4;display:none;transition:opacity .3s}
+.cue:hover{opacity:.8}
+.cue::after{content:'';position:absolute;left:50%;top:.55rem;width:.3rem;height:.65rem;margin-left:-.15rem;border-radius:.2rem;background:var(--ink);animation:wheel 1.9s ease-in-out infinite}
+@keyframes wheel{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(1.1rem)}}
+@media (min-width:900px) and (min-height:640px){.cue{display:block}}
+.top{animation:fadeDown .8s var(--ease) backwards}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-1rem)}}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:'';position:absolute;top:0;bottom:0;left:-45%;width:28%;background:rgba(255,255,255,.28);transform:skewX(-20deg);transition:left .7s var(--ease);pointer-events:none}
+.btn:hover::after{left:125%}
+.eyebrow.rv::before{width:0;transition:width .8s var(--ease) .3s}
+.eyebrow.rv.in::before{width:1.4rem}
+@media (hover:hover){
+  .card.in:hover{transform:perspective(60rem) translateY(-0.3125rem) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition-property:opacity,transform,border-color,box-shadow;transition-duration:.6s,.12s,.2s,.3s;transition-timing-function:var(--ease),linear,ease,ease}
+}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}
+::view-transition-new(root){z-index:2}
+html.vt *,html.vt *::before,html.vt *::after{transition:none!important}
+
+/* ================= VOICE / SORT / SHORTCUTS / FOOTER MARK ================= */
+.mic{display:none;width:2.25rem;height:2.25rem;border-radius:0.625rem;color:var(--faint);place-items:center;font-size:1.15rem}
+.mic:not([hidden]){display:grid}
+.mic:hover{background:var(--bg2);color:var(--ink)}
+.mic.on{color:#E5484D;animation:micping 1.2s infinite}
+@keyframes micping{0%{box-shadow:0 0 0 0 rgba(229,72,77,.45)}70%,100%{box-shadow:0 0 0 .7rem rgba(229,72,77,0)}}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.sortw{display:inline-flex;align-items:center;gap:.5rem;font-size:.84rem;font-weight:600;color:var(--mut)}
+.sortw select{height:2.25rem;padding:0 2rem 0 .95rem;border-radius:999px;border:1px solid var(--line);background-color:var(--card);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A93A3' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .8rem center;color:var(--ink);font:600 .84rem var(--font);-webkit-appearance:none;appearance:none;cursor:pointer}
+.keys{list-style:none;margin-top:-.5rem}
+.keys li{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.9rem 0;border-bottom:1px solid var(--line);font-weight:500}
+.keys kbd{font:600 .78rem var(--font);padding:.2rem .65rem;border-radius:.5rem;border:1px solid var(--line);background:var(--bg2);margin-left:.3rem}
+.f-mark{font-size:clamp(3rem,15vw,13rem);font-weight:800;letter-spacing:-.065em;line-height:.8;text-align:center;color:rgba(255,255,255,.06);padding:1rem 0 1.6rem;user-select:none;white-space:nowrap;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.orb,.cue::after{animation:none}.hero-in{opacity:1;transform:none}.top{animation:none}}
+
+
+/* ================= CLEAN-UP / POLISH ================= */
+.sect{padding:clamp(2.5rem,6vw,5.5rem) 0 clamp(.5rem,2vw,1.5rem)}
+.h2l{max-width:14ch}
+.card{border-radius:1.5rem;box-shadow:none}
+.card p{display:none!important}
+.sec-head{margin-bottom:.9rem}
+.sec-head h2{font-size:clamp(1.05rem,2.2vw,1.3rem)}
+.meta{padding:.25rem 0 .9rem;min-height:2.25rem}
+.meta .info{font-size:.9rem;color:var(--mut);font-weight:500}
+.uc-copy{min-height:12rem}
+.uc-copy h3{max-width:14ch}
+.steps{margin-top:1.5rem}
+.step{padding:1.4rem}
+.step .wi{margin-bottom:1.6rem}
+.bc{padding:1.4rem}
+.shub-copy h2{margin:.9rem 0 .6rem}
+.shub-copy .btn{margin-top:1.4rem}
+.shub-row small{font-size:.84rem}
+.cta-box h2{max-width:13ch}
+.empty button{margin:1.125rem .25rem 0}
+.empty button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.f-brand p{max-width:26rem}
+@media (max-width:759px){
+  #ann{display:none}
+  .annrow{margin-bottom:1rem}
+  .hero-in{padding-block:1.25rem 5rem}
+  h1.display{font-size:clamp(2.5rem,12vw,3.4rem)}
+  .lead{margin-top:.9rem}
+  .trust span:nth-child(4){display:none}
+}
+.calm *,.calm *::before,.calm *::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+.calm .rv{opacity:1;transform:none}
+.calm .ln>span{transform:none}
+.calm .fw{opacity:1}
+.calm .hero-in{opacity:1;transform:none}
+
+
+/* ================= GRADIENTS: blue + white (light), blue + black (dark) ================= */
+:root{--hg:linear-gradient(180deg,#1440C8 0%,#1F52DE 30%,#3470EC 52%,#6A99F5 70%,#A8C5FA 84%,#E3EDFE 94%,var(--bg) 100%)}
+:root:not([data-theme="dark"]) .hero::before{background:radial-gradient(35rem 23.75rem at 88% 6%,rgba(255,255,255,.16),transparent 70%),radial-gradient(28.75rem 20rem at 4% 34%,rgba(150,190,255,.30),transparent 70%)}
+:root:not([data-theme="dark"]) .o1{background:rgba(255,255,255,.14)}
+:root:not([data-theme="dark"]) .o2{background:rgba(120,170,255,.32)}
+[data-theme="dark"]{
+  --hg:linear-gradient(180deg,#0C2C9C 0%,#0B2279 26%,#091A57 50%,#07102F 72%,#090D1B 90%,var(--bg) 100%);
+  --foot:linear-gradient(180deg,#0A1A58 0%,#070F33 42%,#03050B 100%);
+}
+/* soft bottom edge: the glows fade out completely, so there is no visible seam under the hero */
+.hero::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:clamp(4.5rem,11vw,8.5rem);background:linear-gradient(180deg,transparent,var(--bg));pointer-events:none;z-index:-1}
+[data-theme="dark"] .hero::before{background:radial-gradient(36rem 24rem at 86% 6%,rgba(40,100,255,.38),transparent 70%),radial-gradient(30rem 21rem at 2% 36%,rgba(20,70,220,.30),transparent 70%)}
+[data-theme="dark"] .o1{background:rgba(50,110,255,.30)}
+[data-theme="dark"] .o2{background:rgba(20,80,230,.30)}
+[data-theme="dark"] .ln:nth-child(2)>span{color:#B9CEFF}
+:root:not([data-theme="dark"]) .trust{color:#0E2A78}
+:root:not([data-theme="dark"]) .trust .ic{color:#0E9F6E}
+[data-theme="dark"] footer{border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -1.5rem 4rem -2rem rgba(40,100,255,.28)}
+[data-theme="dark"] .f-mark{color:rgba(120,160,255,.1)}
+[data-theme="dark"] .f-col a:hover{color:#9DB8FF}
+[data-theme="dark"] .f-brand .brand i{color:#9DB8FF}
+/* small phones: the whole header fits on one line */
+@media (max-width:420px){
+  .top .wrap{gap:.5rem}
+  .actions{gap:.375rem}
+  .sq{min-width:2.5rem;height:2.5rem;padding:0}
+  .modes button{height:2rem;min-width:2rem}
+  .brand{font-size:1.05rem;gap:.5rem}
+  .brand svg.lg{width:2rem;height:2rem}
+}
+@media (max-width:340px){#palBtn{display:none}}
+
 /* ================= BREAKPOINTS ================= */
 @media (min-width:560px){.f-top{grid-template-columns:1.4fr 1fr 1fr 1fr}.f-brand{grid-column:auto}.why{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:0.75rem}}
-@media (min-width:640px){.card{min-height:9.375rem;padding:1rem}.card h3{font-size:.96rem}.card p{display:-webkit-box}.tile{width:3rem;height:3rem}.star{top:0.625rem;right:0.625rem}}
+@media (min-width:640px){.card{min-height:8.25rem;padding:1rem}.card h3{font-size:.96rem}.tile{width:3rem;height:3rem}.star{top:0.625rem;right:0.625rem}}
 @media (min-width:768px){.find kbd{display:block}.steps{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:860px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media (min-width:960px){.hero-in{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}.collage{display:block}}
@@ -455,63 +602,12 @@ html{font-size:100%}
 @media (min-width:3000px){html{font-size:187.5%}}
 @media (min-width:3600px){html{font-size:225%}}
 @media (min-width:1900px){.grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media (min-width:900px){.f-top{grid-template-columns:1.5fr 1fr 1fr 1fr 1fr}.f-brand{grid-column:auto}}
 .leaving{opacity:0;transition:opacity .25s}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
   .ln>span{transform:none}.rv{opacity:1;transform:none}.fw{opacity:1}.plane{display:none}
 }
-
-/* ================= SARKARI HUB BUTTON + DEVICE MODE SWITCH ================= */
-.modes{display:inline-flex;align-items:center;gap:2px;height:2.625rem;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card);transition:background .25s,border-color .25s}
-.top:not(.scrolled) .modes{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.38);color:#fff;-webkit-backdrop-filter:blur(.5rem);backdrop-filter:blur(.5rem)}
-.modes button{height:100%;min-width:2.2rem;padding:0 .6rem;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;font-size:.8rem;font-weight:700;color:var(--mut);transition:background .25s,color .25s,transform .25s var(--ease)}
-.top:not(.scrolled) .modes button{color:rgba(255,255,255,.85)}
-.modes button .ic{font-size:1.05rem}
-.modes button .tx2{display:none}
-@media (min-width:1100px){.modes button.on .tx2{display:inline}}
-.modes button.on{background:var(--blue);color:#fff;box-shadow:0 .25rem .75rem -.25rem rgba(36,87,245,.7)}
-.top:not(.scrolled) .modes button.on{background:#fff;color:#1B49D6}
-.modes button:active{transform:scale(.92)}
-@media (max-width:479px){
-  .top .brand{font-size:.92rem;gap:.4rem}
-  .top .brand svg.lg{width:1.9rem;height:1.9rem}
-  #palBtn{display:none}
-  .actions{gap:.35rem}
-  .modes button{min-width:2rem;padding:0 .5rem}
-}
-html.in-frame .modes{display:inline-flex}
-
-html.force-desktop body{min-width:1200px}
-
-/* phone preview (Mobile mode on desktop screens) */
-#phoneView{position:fixed;inset:0;z-index:7000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1rem;background:rgba(7,10,22,.78);-webkit-backdrop-filter:blur(1rem);backdrop-filter:blur(1rem)}
-#phoneView.show{display:flex;animation:fadeIn .35s var(--ease)}
-@keyframes fadeIn{from{opacity:0}}
-.pv-bar{display:flex;align-items:center;gap:.75rem;color:#fff;font-size:.88rem;font-weight:600}
-.pv-bar span{opacity:.8}
-.pv-bar button{height:2.5rem;padding:0 1.1rem;border-radius:999px;background:#fff;color:#0F1419;font-weight:700;font-size:.85rem;display:inline-flex;align-items:center;gap:.45rem}
-.ph{position:relative;width:25.625rem;max-width:100%;height:min(52.75rem,calc(100vh - 7.5rem));height:min(52.75rem,calc(100dvh - 7.5rem));border-radius:2.75rem;border:.65rem solid #0F1419;background:#0F1419;box-shadow:0 0 0 2px #2b3140,0 3rem 6rem -1.5rem rgba(0,0,0,.8);overflow:hidden;animation:phIn .6s var(--ease)}
-@keyframes phIn{from{transform:translateY(2rem) scale(.96);opacity:0}}
-.ph::before{content:'';position:absolute;top:.45rem;left:50%;width:5.5rem;height:1.45rem;border-radius:999px;background:#0F1419;transform:translateX(-50%);z-index:3;pointer-events:none}
-.ph iframe{width:100%;height:100%;border:0;border-radius:2.1rem;background:var(--bg);display:block}
-
-/* ================= SARKARI HUB LINK (single button) ================= */
-.hub-strip{position:relative;z-index:2;margin-top:calc(-1 * clamp(2.25rem,6vw,4.25rem));padding-bottom:clamp(1.25rem,3vw,2rem)}
-.hub-link{display:flex;align-items:center;gap:.9rem;max-width:38rem;margin-inline:auto;padding:.8rem .8rem .8rem .85rem;border-radius:1.25rem;background:var(--card);border:1px solid var(--line);box-shadow:0 1.5rem 2.5rem -1.75rem rgba(27,73,214,.55);transition:transform .35s var(--ease),border-color .25s,box-shadow .3s}
-.hub-link .hl-ico{width:3rem;height:3rem;flex:none;display:grid;place-items:center;border-radius:.95rem;background:var(--blue);color:#fff;font-size:1.3rem;transition:transform .45s var(--ease)}
-.hub-link .hl-tx{flex:1;min-width:0;line-height:1.25}
-.hub-link .hl-tx b{display:block;font-size:1.05rem;font-weight:700;letter-spacing:-.025em}
-.hub-link .hl-tx small{display:block;margin-top:.1rem;font-size:.82rem;color:var(--mut);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hub-link .hl-go{flex:none;display:inline-flex;align-items:center;gap:.5rem;height:2.5rem;padding:0 .5rem 0 .95rem;border-radius:999px;background:rgba(36,87,245,.1);color:var(--blue);font-weight:700;font-size:.85rem;transition:background .25s,color .25s}
-[data-theme="dark"] .hub-link .hl-go{background:rgba(91,131,255,.16)}
-.hub-link .hl-go i{width:1.6rem;height:1.6rem;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-style:normal;font-size:.85rem;transition:transform .35s var(--ease)}
-@media (hover:hover){
-  .hub-link:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 1.75rem 2.75rem -1.75rem rgba(27,73,214,.7)}
-  .hub-link:hover .hl-ico{transform:rotate(-6deg) scale(1.05)}
-  .hub-link:hover .hl-go i{transform:translateX(3px)}
-}
-.hub-link:active{transform:scale(.98)}
-@media (max-width:479px){.hub-link .hl-go span{display:none}.hub-link .hl-go{padding:0 .4rem}.hub-link .hl-tx small{white-space:normal}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"PDFly Tools","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","description":"Free image tools, PDF tools and smart utilities that run in your browser.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"creator":{"@type":"Person","name":"GT Rao"}}
@@ -580,10 +676,9 @@ html.force-desktop body{min-width:1200px}
 <symbol id="i-addr" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.5 17c.6-2 2-3 3.5-3s2.9 1 3.5 3M15 9h3M15 13h3"/></symbol>
 <symbol id="i-dropper" viewBox="0 0 24 24"><path d="m15 4 5 5-3 3-5-5zM12 7 4 15v5h5l8-8"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.8"/><path d="M10.5 18.5h3"/></symbol>
-<symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="12.5" rx="2.2"/><path d="M8.5 20.5h7M12 16.5v4"/></symbol>
-<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></symbol>
-<symbol id="i-idcard" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M5.8 16c.6-1.6 1.7-2.3 3.2-2.3s2.6.7 3.2 2.3M15 10h3M15 14h3"/></symbol>
-<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4M12 13v4M8.5 20h7M10 17h4"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2.2"/><path d="M8 20h8M12 16v4"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
 </defs></svg>
 
 <div id="progress"></div>
@@ -598,35 +693,39 @@ html.force-desktop body{min-width:1200px}
       <a href="#faq">FAQ</a>
     </nav>
     <div class="actions">
+      <a class="sq shbtn" href="https://gtrao2026.github.io/Sarkari-hub/#all" target="_blank" rel="noopener" title="Sarkari Hub: jobs, admit cards and results"><span class="dot"></span><span>Sarkari Hub</span></a>
       <button class="sq" id="palBtn" type="button" aria-label="Search all tools"><svg class="ic"><use href="#i-search"/></svg><span class="tx">Search</span><kbd>Ctrl K</kbd></button>
       <button class="sq" id="themeBtn" type="button" aria-label="Switch light or dark theme"><svg class="ic" id="themeIcon"><use href="#i-moon"/></svg></button>
-      <div class="modes" id="modes" role="group" aria-label="Device mode">
-        <button type="button" id="modeMobile" data-mode="mobile" aria-pressed="false" aria-label="Mobile mode"><svg class="ic"><use href="#i-phone"/></svg><span class="tx2">Mobile</span></button>
-        <button type="button" id="modeDesktop" data-mode="desktop" aria-pressed="false" aria-label="Desktop mode"><svg class="ic"><use href="#i-monitor"/></svg><span class="tx2">Desktop</span></button>
-      </div>
+      <span class="modes" role="group" aria-label="Layout mode">
+        <button type="button" data-mode="mobile" title="Mobile mode" aria-label="Mobile mode" aria-pressed="false"><svg class="ic"><use href="#i-phone"/></svg><span class="tx">Mobile</span></button>
+        <button type="button" data-mode="desktop" title="Desktop mode" aria-label="Desktop mode" aria-pressed="false"><svg class="ic"><use href="#i-monitor"/></svg><span class="tx">Desktop</span></button>
+      </span>
     </div>
   </div>
 </header>
 
 <section class="hero">
+  <div class="orb o1" aria-hidden="true"></div><div class="orb o2" aria-hidden="true"></div>
   <div class="wrap hero-in">
     <div class="hcopy">
-      <button class="ann" id="ann" type="button"><span class="atag">New</span><span class="d">Press <kbd>Ctrl K</kbd> to search every tool</span><span class="m">Search every tool in one tap</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+      <div class="annrow"><button class="ann" id="ann" type="button"><span class="atag">New</span><span class="d">Press <kbd>Ctrl K</kbd> to search</span><span class="m">Tap to search</span><svg class="ic"><use href="#i-arrow"/></svg></button><a class="ann green" href="https://gtrao2026.github.io/Sarkari-hub/#all" target="_blank" rel="noopener"><span class="atag">Sarkari Hub</span><span>Jobs, Admit Cards, Results</span><svg class="ic"><use href="#i-ext"/></svg></a></div>
       <h1 class="display"><span class="ln"><span>Welcome to</span></span><span class="ln"><span>PDFly Tools</span></span></h1>
-      <p class="lead">Edit images, format PDFs and use everyday utilities in one fast, private place. No account needed.</p>
+      <p class="lead">Image, PDF and everyday tools. Fast, free and private.</p>
       <div class="find" id="find">
         <label>
           <svg class="ic s"><use href="#i-search"/></svg>
           <input id="q" type="search" placeholder="Search tools, e.g. compress pdf" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search tools">
+          <button class="mic" id="mic" type="button" aria-label="Search by voice" hidden><svg class="ic"><use href="#i-mic"/></svg></button>
           <kbd>/</kbd>
           <button class="clear" id="clearQ" type="button" aria-label="Clear search"><svg class="ic"><use href="#i-x"/></svg></button>
           <button class="btn" id="goSearch" type="button"><svg class="ic"><use href="#i-arrow"/></svg><b>Find tool</b></button>
         </label>
       </div>
       <div class="trust">
-        <span><svg class="ic"><use href="#i-check"/></svg>100% free</span>
-        <span><svg class="ic"><use href="#i-check"/></svg>No account needed</span>
-        <span><svg class="ic"><use href="#i-check"/></svg>Files deleted after processing</span>
+        <span><svg class="ic"><use href="#i-check"/></svg>Free</span>
+        <span><svg class="ic"><use href="#i-check"/></svg>No sign-up</span>
+        <span><svg class="ic"><use href="#i-check"/></svg>No ads</span>
+        <span><svg class="ic"><use href="#i-check"/></svg>Files auto-deleted</span>
       </div>
     </div>
     <div class="collage" aria-hidden="true">
@@ -640,17 +739,8 @@ html.force-desktop body{min-width:1200px}
       <div class="fw" style="bottom:3.9rem;right:-.5rem;--d:1s"><div class="chipd"><svg class="ic"><use href="#i-check"/></svg>Compressed 2.4 MB to 380 KB</div></div>
     </div>
   </div>
+  <a class="cue" href="#tools" data-jump="tools" aria-label="Scroll to tools"></a>
 </section>
-
-<div class="hub-strip">
-  <div class="wrap">
-    <a class="hub-link rv" id="hubLink" href="https://gtrao2026.github.io/Sarkari-hub/#all" target="_blank" rel="noopener noreferrer" aria-label="Open Sarkari Hub: jobs, admit card and results">
-      <span class="hl-ico"><svg class="ic"><use href="#i-briefcase"/></svg></span>
-      <span class="hl-tx"><b>Sarkari Hub</b><small>Jobs, Admit Card, Results and all updates</small></span>
-      <span class="hl-go"><span>Open</span><i><svg class="ic"><use href="#i-arrow"/></svg></i></span>
-    </a>
-  </div>
-</div>
 
 <div class="tools-area">
 <div class="filters" id="filters">
@@ -666,45 +756,61 @@ html.force-desktop body{min-width:1200px}
 
 <main class="wrap" id="tools">
   <div class="recent" id="recent"><div class="rh"><h2>Recent</h2><button class="x" id="clearRecent" type="button">Clear</button></div><div class="rlist" id="recentList"></div></div>
-  <div class="meta"><span class="info" id="tabInfo"></span></div>
+  <div class="meta"><span class="info" id="tabInfo"></span><label class="sortw" for="sortSel">Sort<select id="sortSel"><option value="default">Default</option><option value="az">A to Z</option></select></label></div>
   <div id="sections"></div>
-  <div class="empty" id="empty"><div class="ei"><svg class="ic"><use href="#i-search"/></svg></div><b>No tools found</b><span>Try a shorter word like "pdf", "qr" or "image".</span><br><button type="button" id="resetSearch">Show all tools</button></div>
+  <div class="empty" id="empty"><div class="ei"><svg class="ic"><use href="#i-search"/></svg></div><b>No tools found</b><span>Try a shorter word.</span><br><button type="button" id="resetSearch">Show all tools</button><button type="button" id="suggestBtn" class="alt">Suggest a tool</button></div>
 </main>
 </div>
 
+<section class="shub" id="sarkari">
+  <div class="wrap">
+    <div class="shub-box rv">
+      <div class="shub-copy">
+        <span class="shub-badge"><span class="dot"></span>Latest updates</span>
+        <h2>Sarkari Hub</h2>
+        <p>Jobs, admit cards and results in one place.</p>
+        <a class="btn" href="https://gtrao2026.github.io/Sarkari-hub/#all" target="_blank" rel="noopener">Open Sarkari Hub<svg class="ic"><use href="#i-ext"/></svg></a>
+      </div>
+      <div class="shub-list">
+        <a class="shub-row rv" style="--i:2" href="https://gtrao2026.github.io/Sarkari-hub/#jobs" target="_blank" rel="noopener"><span class="si" style="background:#2457F5"><svg class="ic"><use href="#i-briefcase"/></svg></span><span><b>Latest Jobs</b><small>New vacancies</small></span><svg class="ic"><use href="#i-ext"/></svg></a>
+        <a class="shub-row rv" style="--i:3" href="https://gtrao2026.github.io/Sarkari-hub/#admit" target="_blank" rel="noopener"><span class="si" style="background:#7A3FF2"><svg class="ic"><use href="#i-idcard"/></svg></span><span><b>Admit Card</b><small>Hall tickets</small></span><svg class="ic"><use href="#i-ext"/></svg></a>
+        <a class="shub-row rv" style="--i:4" href="https://gtrao2026.github.io/Sarkari-hub/#results" target="_blank" rel="noopener"><span class="si" style="background:#0E9F6E"><svg class="ic"><use href="#i-calcheck"/></svg></span><span><b>Results</b><small>Scores and merit lists</small></span><svg class="ic"><use href="#i-ext"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="sect" id="usecases">
   <div class="wrap">
-    <span class="eyebrow rv">Built for everyday work</span>
-    <h2 class="h2l rv" style="--i:1">Tools for every task on your list</h2>
-    <p class="sub rv" style="--i:2">Pick what you are doing and jump straight to the tools that help most.</p>
-    <div class="uc-tabs rv" style="--i:3" role="tablist" aria-label="Use cases">
-      <button class="active" data-uc="students" role="tab" aria-selected="true" type="button">Forms and exams</button>
-      <button data-uc="office" role="tab" aria-selected="false" type="button">Office documents</button>
-      <button data-uc="creators" role="tab" aria-selected="false" type="button">Creators and privacy</button>
+    <span class="eyebrow rv">Use cases</span>
+    <h2 class="h2l rv" style="--i:1">Pick a task</h2>
+    <div class="uc-tabs rv" style="--i:2" role="tablist" aria-label="Use cases">
+      <button class="active" data-uc="students" role="tab" aria-selected="true" type="button">Forms</button>
+      <button data-uc="office" role="tab" aria-selected="false" type="button">Documents</button>
+      <button data-uc="creators" role="tab" aria-selected="false" type="button">Creators</button>
     </div>
-    <div class="uc-panel on" id="uc-students"><div class="uc-copy"><div><h3>Get your photos and documents form-ready</h3><p>Resize and compress photos and signatures to the size a form asks for, then turn your pages into one PDF.</p></div><svg class="ic big"><use href="#i-idcard"/></svg></div><div class="uc-list"></div></div>
-    <div class="uc-panel" id="uc-office"><div class="uc-copy"><div><h3>Send clean, light and safe PDFs</h3><p>Merge and split pages, shrink heavy files and protect a document with a password before you share it.</p></div><svg class="ic big"><use href="#i-file"/></svg></div><div class="uc-list"></div></div>
-    <div class="uc-panel" id="uc-creators"><div class="uc-copy"><div><h3>Polish your images and keep things private</h3><p>Sharpen photos, add a watermark, remove a background, make QR codes and generate strong passwords.</p></div><svg class="ic big"><use href="#i-wand"/></svg></div><div class="uc-list"></div></div>
+    <div class="uc-panel on" id="uc-students"><div class="uc-copy"><div><h3>Form-ready photos and PDFs</h3><p>Resize, compress and merge.</p></div><svg class="ic big"><use href="#i-idcard"/></svg></div><div class="uc-list"></div></div>
+    <div class="uc-panel" id="uc-office"><div class="uc-copy"><div><h3>Clean, light, safe PDFs</h3><p>Merge, split, shrink and protect.</p></div><svg class="ic big"><use href="#i-file"/></svg></div><div class="uc-list"></div></div>
+    <div class="uc-panel" id="uc-creators"><div class="uc-copy"><div><h3>Polish images, stay private</h3><p>Enhance, watermark and encode.</p></div><svg class="ic big"><use href="#i-wand"/></svg></div><div class="uc-list"></div></div>
   </div>
 </section>
 
 <section class="sect" id="how">
   <div class="wrap">
     <span class="eyebrow rv">How it works</span>
-    <h2 class="h2l rv" style="--i:1">Done in three simple steps</h2>
-    <p class="sub rv" style="--i:2">Every tool works the same way, so you never have to learn anything new.</p>
+    <h2 class="h2l rv" style="--i:1">Three steps</h2>
     <div class="steps">
-      <div class="step c-image rv" style="--i:2"><span class="n">01</span><span class="wi"><svg class="ic"><use href="#i-search"/></svg></span><h3>Pick a tool</h3><p>Search, or filter by Image, PDF and Utilities.</p></div>
-      <div class="step c-pdf rv" style="--i:3"><span class="n">02</span><span class="wi"><svg class="ic"><use href="#i-fileimg"/></svg></span><h3>Add your file</h3><p>Choose a file from your phone or computer.</p></div>
-      <div class="step c-other rv" style="--i:4"><span class="n">03</span><span class="wi"><svg class="ic"><use href="#i-download"/></svg></span><h3>Download the result</h3><p>Save it right away. Your file is deleted after processing.</p></div>
+      <div class="step c-image rv" style="--i:2"><span class="n">01</span><span class="wi"><svg class="ic"><use href="#i-search"/></svg></span><h3>Pick a tool</h3><p>Search or filter.</p></div>
+      <div class="step c-pdf rv" style="--i:3"><span class="n">02</span><span class="wi"><svg class="ic"><use href="#i-fileimg"/></svg></span><h3>Add your file</h3><p>From your device.</p></div>
+      <div class="step c-other rv" style="--i:4"><span class="n">03</span><span class="wi"><svg class="ic"><use href="#i-download"/></svg></span><h3>Download</h3><p>Save the result.</p></div>
     </div>
     <div class="bento">
-      <div class="bc b1 c-image rv" style="--i:2"><span class="wi"><svg class="ic"><use href="#i-bolt"/></svg></span><h3>Fast</h3><p>Tools open instantly and give you a smaller, cleaner file in seconds.</p>
+      <div class="bc b1 c-image rv" style="--i:2"><span class="wi"><svg class="ic"><use href="#i-bolt"/></svg></span><h3>Fast</h3><p>Smaller files in seconds.</p>
         <div class="viz"><div class="r a"><span>Before</span><div class="tr"><i></i></div><span style="width:auto">2.4 MB</span></div><div class="r b"><span>After</span><div class="tr"><i></i></div><span style="width:auto">380 KB</span></div></div></div>
-      <div class="bc b2 c-other rv" style="--i:3"><span class="wi"><svg class="ic"><use href="#i-shield"/></svg></span><h3>Private</h3><p>No sign-up. Files are removed right after processing.</p>
+      <div class="bc b2 c-other rv" style="--i:3"><span class="wi"><svg class="ic"><use href="#i-shield"/></svg></span><h3>Private</h3><p>Files are deleted after processing.</p>
         <div class="dots"><span><svg class="ic"><use href="#i-lock"/></svg></span><span><svg class="ic"><use href="#i-eyeoff"/></svg></span><span><svg class="ic"><use href="#i-shieldlock"/></svg></span></div></div>
-      <div class="bc b3 c-pdf rv" style="--i:4"><span class="wi"><svg class="ic"><use href="#i-wifi"/></svg></span><h3>Installable</h3><p>Add it to your home screen and open it like an app.</p></div>
-      <div class="bc b4 c-fav rv" style="--i:5"><span class="wi"><svg class="ic"><use href="#i-star"/></svg></span><h3>Favorites</h3><p>Star your tools and find them at the top.</p></div>
+      <div class="bc b3 c-pdf rv" style="--i:4"><span class="wi"><svg class="ic"><use href="#i-wifi"/></svg></span><h3>App-like</h3><p>Add to home screen.</p></div>
+      <div class="bc b4 c-fav rv" style="--i:5"><span class="wi"><svg class="ic"><use href="#i-star"/></svg></span><h3>Favorites</h3><p>Pin your tools.</p></div>
     </div>
   </div>
 </section>
@@ -713,17 +819,14 @@ html.force-desktop body{min-width:1200px}
   <div class="wrap faq-grid">
     <div class="faq-side">
       <span class="eyebrow rv">FAQ</span>
-      <h2 class="h2l rv" style="--i:1">Questions, answered</h2>
-      <p class="sub rv" style="--i:2">Cannot find what you need? Send us a message and we will help.</p>
-      <button class="btn rv" style="--i:3" id="faqContact" type="button"><svg class="ic"><use href="#i-mail"/></svg>Contact us</button>
+      <h2 class="h2l rv" style="--i:1">Questions</h2>
+      <button class="btn rv" style="--i:2" id="faqContact" type="button"><svg class="ic"><use href="#i-mail"/></svg>Contact us</button>
     </div>
     <div class="faq-list rv" style="--i:2">
-      <details><summary>Is PDFly Tools free?<svg class="ic"><use href="#i-chev"/></svg></summary><p>Yes. Every tool is free to use and you do not need to create an account.</p></details>
-      <details><summary>What happens to my files?<svg class="ic"><use href="#i-chev"/></svg></summary><p>Your files are used only to process your request and are deleted right after processing. You can read the full details in the Privacy Policy in the footer.</p></details>
-      <details><summary>Can I use it offline?<svg class="ic"><use href="#i-chev"/></svg></summary><p>After you install the app, the home page and pages you have already opened stay available offline. Tools that process files may still need a connection.</p></details>
-      <details><summary>Can I add it to my home screen?<svg class="ic"><use href="#i-chev"/></svg></summary><p>Yes. In Chrome, tap the three dots menu and choose Add to Home screen. On iPhone, open the page in Safari, tap Share and choose Add to Home Screen.</p></details>
-      <details><summary>How do I find a tool quickly?<svg class="ic"><use href="#i-chev"/></svg></summary><p>Press Ctrl K (or Cmd K on a Mac) anywhere on the page, or use the Search button at the top, then type what you want to do.</p></details>
-      <details><summary>Which browsers work best?<svg class="ic"><use href="#i-chev"/></svg></summary><p>Any recent version of Chrome, Edge, Firefox or Safari on phone, tablet or computer. The layout adapts to your screen, including Full HD and 4K displays.</p></details>
+      <details><summary>Is it free?<svg class="ic"><use href="#i-chev"/></svg></summary><p>Yes. No account is needed.</p></details>
+      <details><summary>What happens to my files?<svg class="ic"><use href="#i-chev"/></svg></summary><p>They are deleted right after processing. See the Privacy Policy for details.</p></details>
+      <details><summary>Does it work offline?<svg class="ic"><use href="#i-chev"/></svg></summary><p>Pages you have opened stay available. Tools that process files may need a connection.</p></details>
+      <details><summary>Can I add it to my home screen?<svg class="ic"><use href="#i-chev"/></svg></summary><p>Yes. In Chrome, open the menu and tap Add to Home screen. On iPhone, use Share in Safari.</p></details>
     </div>
   </div>
 </section>
@@ -731,10 +834,10 @@ html.force-desktop body{min-width:1200px}
 <section class="cta">
   <div class="wrap">
     <div class="cta-box rv">
-      <div><h2>Find the right tool in seconds</h2><p>Search by what you want to do, like compress a PDF or resize a photo.</p></div>
+      <h2>Find the right tool in seconds</h2>
       <div class="acts">
         <button class="btn" type="button" id="ctaSearch"><svg class="ic"><use href="#i-search"/></svg>Search tools</button>
-        <button class="btn ghost" type="button" id="ctaShare"><svg class="ic"><use href="#i-send"/></svg>Share PDFly</button>
+        <button class="btn ghost" type="button" id="ctaShare"><svg class="ic"><use href="#i-send"/></svg>Share</button>
       </div>
     </div>
   </div>
@@ -745,7 +848,7 @@ html.force-desktop body{min-width:1200px}
     <div class="f-top">
       <div class="f-brand">
         <div class="brand"><svg class="lg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#2457F5"/><path d="M19 11h17l10 10v32H19z" fill="#fff"/><path d="M36 11l10 10H36z" fill="#BFD0FF"/><rect x="24" y="28" width="17" height="2.8" rx=".4" fill="#2457F5"/><rect x="24" y="34" width="17" height="2.8" rx=".4" fill="#2457F5"/><rect x="24" y="40" width="11" height="2.8" rx=".4" fill="#2457F5"/><circle cx="45" cy="45" r="8.5" fill="#0F1419"/><path d="M46.5 38.8l-4.7 6.6H45l-1.4 5.8 5-6.8h-3.3z" fill="#fff"/></svg><span>PDFly<i>Tools</i></span></div>
-        <p>The ultimate browser-based utility suite. We respect your privacy. Files are processed securely and deleted automatically.</p>
+        <p>Free image, PDF and utility tools. Files are deleted after processing.</p>
         <div class="f-social">
           <a href="mailto:pdflytools@gmail.com" aria-label="Email"><svg class="ic"><use href="#i-mail"/></svg></a>
           <a href="https://t.me/Gt_Rao" target="_blank" rel="noopener" aria-label="Telegram"><svg class="ic"><use href="#i-send"/></svg></a>
@@ -756,7 +859,8 @@ html.force-desktop body{min-width:1200px}
       <div class="f-col"><h4>Tools</h4><ul>
         <li><a data-go="image">Image Editors</a></li>
         <li><a data-go="pdf">PDF Suite</a></li>
-        <li><a data-go="other">Smart Tools</a></li></ul></div>
+        <li><a data-go="other">Smart Tools</a></li>
+        <li><a href="https://gtrao2026.github.io/Sarkari-hub/#all" target="_blank" rel="noopener">Sarkari Hub</a></li></ul></div>
       <div class="f-col"><h4>Explore</h4><ul>
         <li><a href="#usecases">Use cases</a></li>
         <li><a href="#how">How it works</a></li>
@@ -769,10 +873,12 @@ html.force-desktop body{min-width:1200px}
       <div class="f-col"><h4>Support</h4><ul>
         <li><a id="openContact">Contact Us</a></li>
         <li><a id="openGuide">User Guide</a></li>
-        <li><a id="footShare">Share PDFly</a></li></ul></div>
+        <li><a id="footShare">Share PDFly</a></li>
+        <li><a id="footKeys">Keyboard shortcuts</a></li></ul></div>
     </div>
+    <div class="f-mark" aria-hidden="true">PDFly Tools</div>
     <div class="f-bar">
-      <span>&copy; 2026 PDFly Tools. All Rights Reserved.</span>
+      <span>&copy; 2027 PDFly Tools. All Rights Reserved.</span>
       <div class="r"><button class="dev" id="openProfile" type="button">Developed by <b>GT Rao</b></button></div>
     </div>
   </div>
@@ -815,9 +921,19 @@ html.force-desktop body{min-width:1200px}
   <div class="pal-foot"><span><kbd>Up</kbd><kbd>Down</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
 </div></div>
 
-<div id="phoneView" aria-hidden="true"><div class="pv-bar"><span>Mobile mode preview</span><button type="button" id="pvExit"><svg class="ic"><use href="#i-monitor"/></svg>Back to Desktop mode</button></div><div class="ph"><iframe id="phFrame" title="Mobile mode preview" loading="lazy"></iframe></div></div>
+<div class="cookie" id="cookie" role="dialog" aria-label="Storage notice"><p>We save your theme and favorites on this device.</p><div class="row"><button class="ok" id="cookieOk" type="button">Got it</button><button id="cookieMore" type="button">Details</button></div></div>
 
-<div class="cookie" id="cookie" role="dialog" aria-label="Storage notice"><p>We save your theme, favorites and recent tools on this device. See our Cookies Policy for details.</p><div class="row"><button class="ok" id="cookieOk" type="button">Got it</button><button id="cookieMore" type="button">Details</button></div></div>
+<div class="overlay" id="keysModal"><div class="sheet">
+  <button class="x" data-close type="button" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h3>Keyboard shortcuts</h3>
+  <ul class="keys">
+    <li><span>Search all tools</span><span><kbd>Ctrl</kbd><kbd>K</kbd></span></li>
+    <li><span>Focus the search box</span><span><kbd>/</kbd></span></li>
+    <li><span>Switch light and dark mode</span><span><kbd>D</kbd></span></li>
+    <li><span>Show this list</span><span><kbd>?</kbd></span></li>
+    <li><span>Close any window</span><span><kbd>Esc</kbd></span></li>
+  </ul>
+</div></div>
 
 <div class="overlay" id="legalModal"><div class="sheet legal">
   <button class="x" data-close type="button" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
@@ -911,14 +1027,14 @@ function reveal(root){
 }
 function favs(){ return store.get('pdfly-fav', []); }
 function cardHTML(t, fav, i){
-  return '<article class="card rv' + (skipAnim ? ' in' : '') + ' ' + CATS[t.c].cls + '" style="--i:' + i + '">' +
+  return '<article class="card rv' + (skipAnim ? ' in' : '') + ' ' + CATS[t.c].cls + '" style="--i:' + i + '" title="' + t.d + '">' +
     '<a class="cover" href="' + t.s + '.html" data-tool="' + t.s + '" aria-label="Open ' + t.n + '"></a>' +
     '<span class="tile">' + ico(t.i) + '</span>' +
     '<div class="txt"><h3>' + t.n + '</h3><p>' + t.d + '</p></div>' +
     '<button class="star' + (fav ? ' on' : '') + '" type="button" data-fav="' + t.s + '" aria-pressed="' + fav + '" aria-label="' + (fav ? 'Remove ' : 'Add ') + t.n + (fav ? ' from favorites' : ' to favorites') + '">' + ico('star') + '</button></article>';
 }
 function secHTML(cls, icon, label, list, fv){
-  return '<section class="sec ' + cls + '"><div class="sec-head"><span class="ico">' + ico(icon) + '</span><h2>' + label + '</h2><span class="ct">' + list.length + '</span></div>' +
+  return '<section class="sec ' + cls + '"><div class="sec-head"><span class="ico">' + ico(icon) + '</span><h2>' + label + '</h2></div>' +
     '<div class="grid">' + list.map(function(t, i){ return cardHTML(t, fv.indexOf(t.s) > -1, i); }).join('') + '</div></section>';
 }
 function render(){
@@ -932,13 +1048,14 @@ function render(){
     var list = TOOLS.filter(function(t){
       return t.c === cat && (!q || (t.n + ' ' + t.d + ' ' + t.k).toLowerCase().indexOf(q) !== -1);
     });
+    if(state.sort === 'az') list = list.slice().sort(function(a, b){ return a.n.localeCompare(b.n); });
     if(!list.length) return;
     total += list.length;
     html += secHTML(CATS[cat].cls, CATS[cat].icon, CATS[cat].label, list, fv);
   });
   $('#sections').innerHTML = html;
   $('#empty').classList.toggle('show', total === 0);
-  $('#tabInfo').textContent = q ? (total + ' result' + (total === 1 ? '' : 's') + ' for "' + state.q.trim() + '"') : ('Showing ' + total + ' tools');
+  $('#tabInfo').textContent = q ? (total + ' result' + (total === 1 ? '' : 's') + ' for "' + state.q.trim() + '"') : '';
   renderRecent();
   reveal($('#sections'));
 }
@@ -1046,10 +1163,12 @@ $('#clearQ').addEventListener('click', function(){ clearSearch(); $('#q').focus(
 $('#resetSearch').addEventListener('click', function(){ state.cat = 'all'; clearSearch(); });
 document.addEventListener('keydown', function(e){
   var tag = (document.activeElement && document.activeElement.tagName) || '';
-  var typing = /input|textarea/i.test(tag);
+  var typing = /input|textarea|select/i.test(tag);
   if(e.key === '/' && !typing){ e.preventDefault(); focusSearch(); }
+  if(e.key === '?' && !typing){ e.preventDefault(); openModal('keysModal'); }
+  if((e.key === 'd' || e.key === 'D') && !typing && !e.ctrlKey && !e.metaKey && !e.altKey){ $('#themeBtn').click(); }
   if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){ e.preventDefault(); openPalette(); }
-  if(e.key === 'Escape'){ closeModals(); closeModeView(); }
+  if(e.key === 'Escape') closeModals();
 });
 
 /* ================= OPEN A TOOL ================= */
@@ -1071,13 +1190,23 @@ function isDark(){ return document.documentElement.getAttribute('data-theme') ==
 function applyTheme(dark, save){
   if(dark) document.documentElement.setAttribute('data-theme','dark'); else document.documentElement.removeAttribute('data-theme');
   $('#themeIcon').innerHTML = '<use href="#i-' + (dark ? 'sun' : 'moon') + '"/>';
-  $('#metaTheme').content = dark ? '#16286A' : '#1B49D6';
+  $('#metaTheme').content = dark ? '#0C2C9C' : '#1744CF';
   if(save){ try{ localStorage.setItem('pdfly-theme', dark ? 'dark' : 'light'); }catch(e){} }
 }
 $('#themeBtn').addEventListener('click', function(){
   var next = !isDark();
-  applyTheme(next, true);
-  toast(next ? 'Dark mode on' : 'Light mode on', next ? 'moon' : 'sun', 1600);
+  function go(){ applyTheme(next, true); toast(next ? 'Dark mode on' : 'Light mode on', next ? 'moon' : 'sun', 1600); }
+  if(document.startViewTransition && !reduce){
+    var r = $('#themeBtn').getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var rad = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    var root = document.documentElement; root.classList.add('vt');
+    var vt = document.startViewTransition(go);
+    vt.ready.then(function(){
+      root.animate({clipPath:['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + rad + 'px at ' + x + 'px ' + y + 'px)']},
+                   {duration:700, easing:'cubic-bezier(.22,1,.36,1)', pseudoElement:'::view-transition-new(root)'});
+    }, function(){});
+    vt.finished.then(function(){ root.classList.remove('vt'); }, function(){ root.classList.remove('vt'); });
+  } else { go(); }
 });
 try{
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e){
@@ -1123,6 +1252,7 @@ function onScroll(){
   $('#progress').style.width = (max > 0 ? (window.pageYOffset / max * 100) : 0) + '%';
   $('#toTop').classList.toggle('show', window.pageYOffset > 600);
   $('#top').classList.toggle('scrolled', window.pageYOffset > 8);
+  if(!reduce) document.documentElement.style.setProperty('--hp', Math.min(1, window.pageYOffset / (window.innerHeight * 0.85)).toFixed(3));
   ticking = false;
 }
 window.addEventListener('scroll', function(){ if(!ticking){ ticking = true; requestAnimationFrame(onScroll); } }, {passive:true});
@@ -1138,11 +1268,14 @@ window.addEventListener('online', function(){ toast('Back online', 'wifi', 1800)
 
 
 /* ================= COMMAND PALETTE ================= */
+var SARKARI_URL = 'https://gtrao2026.github.io/Sarkari-hub/#all';
 var palSel = 0, palItems = [];
 var PAL_ACTIONS = [
-  {n:'Mobile mode', d:'Preview the site in a phone layout', i:'phone', run:function(){ setMode('mobile'); }},
-  {n:'Desktop mode', d:'Switch to the full desktop layout', i:'monitor', run:function(){ setMode('desktop'); }},
   {n:'Toggle dark mode', d:'Switch between light and dark', i:'moon', run:function(){ $('#themeBtn').click(); }},
+  {n:'Sarkari Jobs', d:'Latest vacancies', i:'briefcase', run:function(){ window.open(SARKARI_URL.replace('#all', '#jobs'), '_blank', 'noopener'); }},
+  {n:'Sarkari Admit Card', d:'Hall tickets', i:'idcard', run:function(){ window.open(SARKARI_URL.replace('#all', '#admit'), '_blank', 'noopener'); }},
+  {n:'Sarkari Results', d:'Scores and merit lists', i:'calcheck', run:function(){ window.open(SARKARI_URL.replace('#all', '#results'), '_blank', 'noopener'); }},
+  {n:'Reduce motion', d:'Turn animations off or on', i:'bolt', run:function(){ setCalm(!document.documentElement.classList.contains('calm')); }},
   {n:'Share PDFly Tools', d:'Send the link to a friend', i:'send', run:function(){ shareSite(); }},
   {n:'Contact us', d:'Send a message', i:'mail', run:function(){ openModal('contactModal'); }},
   {n:'User guide', d:'Read the PDF guide', i:'file', run:function(){ openModal('guideModal'); }},
@@ -1159,7 +1292,7 @@ function palBuild(){
     store.get('pdfly-recent', []).slice(0, 4).forEach(function(s){ var t = TOOLS.filter(function(x){ return x.s === s; })[0]; if(t && !seen[s]){ seen[s] = 1; out.push({t:t, g:'Recent'}); } });
     favs().slice(0, 3).forEach(function(s){ var t = TOOLS.filter(function(x){ return x.s === s; })[0]; if(t && !seen[s]){ seen[s] = 1; out.push({t:t, g:'Favorites'}); } });
     if(!out.length) TOOLS.slice(0, 5).forEach(function(t){ out.push({t:t, g:'Suggested'}); });
-    PAL_ACTIONS.forEach(function(a, i){ out.push({a:a, g:i === 0 ? 'Actions' : null}); });
+    PAL_ACTIONS.slice(0, 6).forEach(function(a, i){ out.push({a:a, g:i === 0 ? 'Actions' : null}); });
   }
   palItems = out;
   if(palSel >= out.length) palSel = 0;
@@ -1204,51 +1337,47 @@ $('#palList').addEventListener('mousemove', function(e){
 $('#palBtn').addEventListener('click', openPalette);
 $('#ann').addEventListener('click', openPalette);
 
-/* ================= DEVICE MODE (Mobile / Desktop) ================= */
-var IN_FRAME = document.documentElement.classList.contains('in-frame');
-var IS_PHONE = false;
-try{ IS_PHONE = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) <= 820; }catch(e){}
-var curMode = IN_FRAME ? 'mobile' : (IS_PHONE && store.get('pdfly-mode', '') === 'desktop' ? 'desktop' : (IS_PHONE ? 'mobile' : 'desktop'));
-function paintModes(){
-  $$('#modes button').forEach(function(b){ var on = b.dataset.mode === curMode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-}
-function openModeView(){
-  var pv = $('#phoneView'), fr = $('#phFrame');
-  if(!fr.getAttribute('src')){ fr.setAttribute('src', location.pathname + '?frame=1' + location.hash); }
-  pv.classList.add('show'); pv.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
-}
-function closeModeView(){
-  var pv = $('#phoneView'); if(!pv || !pv.classList.contains('show')) return;
-  pv.classList.remove('show'); pv.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
-  curMode = 'desktop'; paintModes();
-}
-function setMode(m){
-  if(IN_FRAME){
-    if(m === 'desktop'){ try{ parent.postMessage({pdflyMode:'desktop'}, '*'); }catch(e){} }
-    return;
-  }
-  if(m === curMode && !(m === 'mobile' && !IS_PHONE)) return;
-  if(IS_PHONE){
-    curMode = m; store.set('pdfly-mode', m);
-    document.getElementById('metaVp').setAttribute('content', m === 'desktop' ? 'width=1200' : 'width=device-width, initial-scale=1, viewport-fit=cover');
-    document.documentElement.classList.toggle('force-desktop', m === 'desktop');
-    toast(m === 'desktop' ? 'Desktop mode on' : 'Mobile mode on', m === 'desktop' ? 'monitor' : 'phone', 1800);
-  } else if(m === 'mobile'){
-    curMode = 'mobile'; openModeView();
-    toast('Mobile mode on', 'phone', 1600);
-  } else {
-    closeModeView(); toast('Desktop mode on', 'monitor', 1600);
-  }
-  paintModes();
-}
-$$('#modes button').forEach(function(b){ b.addEventListener('click', function(){ setMode(b.dataset.mode); }); });
-$('#pvExit').addEventListener('click', closeModeView);
-$('#phoneView').addEventListener('click', function(e){ if(e.target === this) closeModeView(); });
-window.addEventListener('message', function(e){
-  if(e.data && e.data.pdflyMode === 'desktop' && e.source === $('#phFrame').contentWindow) closeModeView();
-});
+/* ================= SECTION JUMPS ================= */
 $$('[data-jump="tools"]').forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); scrollToTools(); }); });
-paintModes();
+
+/* ================= MOBILE / DESKTOP MODE ================= */
+var smallDev = Math.min(screen.width, screen.height) < 700;
+var isFramed = window.self !== window.top;
+function curMode(){
+  if(isFramed) return 'mobile';
+  var m = store.get('pdfly-mode', null);
+  if(m === 'mobile' || m === 'desktop') return m;
+  return smallDev ? 'mobile' : 'desktop';
+}
+function showPhone(){
+  if($('#phoneStage')) return;
+  var src = location.href.split('#')[0].split('?')[0] + '?frame=1';
+  var d = document.createElement('div'); d.id = 'phoneStage';
+  d.innerHTML = '<div class="ps-note"><b>Mobile mode</b>This is how PDFly Tools looks on a phone.</div><button class="ps-exit" type="button">' + ico('monitor') + 'Desktop mode</button><div class="ps-phone"><iframe title="PDFly Tools in mobile mode" src="' + src + '"></iframe></div>';
+  document.body.appendChild(d); document.body.style.overflow = 'hidden';
+  d.querySelector('.ps-exit').addEventListener('click', function(){ setMode('desktop'); });
+}
+function hidePhone(){ var d = $('#phoneStage'); if(d){ d.remove(); document.body.style.overflow = ''; } }
+function applyMode(mode){
+  document.documentElement.setAttribute('data-mode', mode);
+  $$('.modes button').forEach(function(b){ var on = b.dataset.mode === mode; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+  if(isFramed) return;
+  if(smallDev){ $('#vp').setAttribute('content', mode === 'desktop' ? 'width=1200' : 'width=device-width, initial-scale=1, viewport-fit=cover'); }
+  else if(mode === 'mobile'){ showPhone(); } else { hidePhone(); }
+}
+function setMode(mode){
+  store.set('pdfly-mode', mode); applyMode(mode);
+  toast(mode === 'mobile' ? 'Mobile mode' : 'Desktop mode', mode === 'mobile' ? 'phone' : 'monitor', 1500);
+}
+$$('.modes button').forEach(function(b){
+  b.addEventListener('click', function(){
+    if(isFramed){ try{ parent.postMessage({pdflyMode:b.dataset.mode}, '*'); }catch(e){} } else { setMode(b.dataset.mode); }
+  });
+});
+window.addEventListener('message', function(e){
+  var f = $('#phoneStage iframe');
+  if(f && e.source === f.contentWindow && e.data && (e.data.pdflyMode === 'desktop' || e.data.pdflyMode === 'mobile')) setMode(e.data.pdflyMode);
+});
 
 /* ================= SHARE / CONTACT FORM / COOKIE NOTICE ================= */
 function shareSite(){
@@ -1300,6 +1429,79 @@ if('IntersectionObserver' in window){
   ['tools','usecases','how','faq'].forEach(function(id){ var el = document.getElementById(id); if(el) navIO.observe(el); });
 }
 
+
+/* ================= MOTION, VOICE, SORT, SHORTCUTS ================= */
+var fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+(function(){
+  if(!fine || reduce) return;
+  var hero = $('.hero'), col = $('.collage'), raf = 0, mx = 0, my = 0, depth = [1, 1.7, 1.3, .8];
+  $$('.collage .fw').forEach(function(el, i){ el.style.setProperty('--k', depth[i % depth.length]); });
+  hero.addEventListener('pointermove', function(e){
+    var r = hero.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width * 2 - 1; my = (e.clientY - r.top) / r.height * 2 - 1;
+    if(!raf) raf = requestAnimationFrame(function(){ raf = 0; col.style.setProperty('--px', mx.toFixed(3)); col.style.setProperty('--py', my.toFixed(3)); });
+  });
+  hero.addEventListener('pointerleave', function(){ col.style.setProperty('--px', 0); col.style.setProperty('--py', 0); });
+  var g = $('#sections'), cur = null, ev = null, r2 = 0;
+  g.addEventListener('pointermove', function(e){
+    var c = e.target.closest('.card'); if(!c) return; ev = e; cur = c;
+    if(!r2) r2 = requestAnimationFrame(function(){
+      r2 = 0; var b = cur.getBoundingClientRect();
+      cur.style.setProperty('--ry', (((ev.clientX - b.left) / b.width - .5) * 10).toFixed(2) + 'deg');
+      cur.style.setProperty('--rx', ((-((ev.clientY - b.top) / b.height - .5)) * 10).toFixed(2) + 'deg');
+    });
+  });
+  g.addEventListener('pointerout', function(e){
+    var c = e.target.closest('.card');
+    if(c && !c.contains(e.relatedTarget)){ c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); }
+  });
+})();
+(function(){
+  if(reduce) return;
+  var ph = ['compress pdf', 'resize image', 'make a QR code', 'merge PDF files', 'remove background', 'create a password'], i = 0, j = 0, del = false, q = $('#q');
+  function tick(){
+    if(document.activeElement === q || q.value){ setTimeout(tick, 700); return; }
+    var w = ph[i]; j += del ? -1 : 1; q.placeholder = 'Search tools, e.g. ' + w.slice(0, j);
+    var d = del ? 35 : 75;
+    if(!del && j === w.length){ del = true; d = 1500; } else if(del && j === 0){ del = false; i = (i + 1) % ph.length; d = 350; }
+    setTimeout(tick, d);
+  }
+  setTimeout(tick, 2200);
+})();
+(function(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $('#mic'); if(!SR || !mic) return;
+  mic.hidden = false; var rec = null;
+  mic.addEventListener('click', function(){
+    if(rec){ rec.stop(); return; }
+    rec = new SR(); rec.lang = 'en-IN'; rec.interimResults = false; mic.classList.add('on'); toast('Listening. Say a tool name.', 'mic', 2400);
+    rec.onresult = function(e){ $('#q').value = e.results[0][0].transcript.replace(/[.]+$/, ''); $('#q').dispatchEvent(new Event('input')); };
+    rec.onend = function(){ mic.classList.remove('on'); rec = null; };
+    rec.onerror = function(){ mic.classList.remove('on'); rec = null; toast('Could not hear you. Try again.'); };
+    try{ rec.start(); }catch(err){ rec = null; mic.classList.remove('on'); }
+  });
+})();
+state.sort = store.get('pdfly-sort', 'default') === 'az' ? 'az' : 'default';
+$('#sortSel').value = state.sort;
+$('#sortSel').addEventListener('change', function(){ state.sort = this.value; store.set('pdfly-sort', state.sort); skipAnim = true; render(); skipAnim = false; });
+$('#footKeys').addEventListener('click', function(){ openModal('keysModal'); });
+
+
+/* ================= CALM MODE / SUGGEST / UPDATES ================= */
+function setCalm(on){
+  document.documentElement.classList.toggle('calm', on);
+  try{ localStorage.setItem('pdfly-calm', on ? '1' : '0'); }catch(e){}
+  toast(on ? 'Motion reduced' : 'Motion on', 'bolt', 1500);
+}
+$('#suggestBtn').addEventListener('click', function(){
+  $('#cMsg').value = 'Please add a tool for: ' + ($('#q').value.trim() || '');
+  openModal('contactModal');
+});
+if('serviceWorker' in navigator && navigator.serviceWorker.controller){
+  navigator.serviceWorker.addEventListener('controllerchange', function(){
+    if(sessionStorage.getItem('pdfly-upd')) return;
+    sessionStorage.setItem('pdfly-upd', '1'); toast('Updated to the latest version', 'check', 2600);
+  });
+}
+
 /* ================= INIT ================= */
 (function init(){
   applyTheme(isDark(), false);
@@ -1309,7 +1511,7 @@ if('IntersectionObserver' in window){
   Object.keys(counts).forEach(function(k){ var el = $('#n-' + k); if(el) el.textContent = counts[k]; });
   var p = new URLSearchParams(window.location.search).get('cat');
   if(p && CATS[p]) state.cat = p;
-  markActive(); render(); ucFill(); reveal(); onScroll(); fitStage();
+  markActive(); render(); ucFill(); reveal(); onScroll(); fitStage(); applyMode(curMode());
   requestAnimationFrame(moveSeg);
   window.addEventListener('resize', function(){ moveSeg(); fitStage(); });
   window.addEventListener('orientationchange', function(){ setTimeout(function(){ moveSeg(); fitStage(); }, 250); });

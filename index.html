@@ -15,10 +15,44 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#1B49D6" id="metaTheme">
 
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTciIGZpbGw9IiMyNDU3RjUiLz48cGF0aCBkPSJNMTkgMTFoMTdsMTAgMTB2MzJIMTl6IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTM2IDExbDEwIDEwSDM2eiIgZmlsbD0iI0JGRDBGRiIvPjxyZWN0IHg9IjI0IiB5PSIyOCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjIuOCIgcng9Ii40IiBmaWxsPSIjMjQ1N0Y1Ii8+PHJlY3QgeD0iMjQiIHk9IjM0IiB3aWR0aD0iMTciIGhlaWdodD0iMi44IiByeD0iLjQiIGZpbGw9IiMyNDU3RjUiLz48cmVjdCB4PSIyNCIgeT0iNDAiIHdpZHRoPSIxMSIgaGVpZ2h0PSIyLjgiIHJ4PSIuNCIgZmlsbD0iIzI0NTdGNSIvPjxjaXJjbGUgY3g9IjQ1IiBjeT0iNDUiIHI9IjguNSIgZmlsbD0iIzBGMTQxOSIvPjxwYXRoIGQ9Ik00Ni41IDM4LjhsLTQuNyA2LjZINDVsLTEuNCA1LjggNS02LjhoLTMuM3oiIGZpbGw9IiNmZmYiLz48L3N2Zz4K">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<script>
+/* PWA set-up inside the page: the manifest and icons are built here, so no extra files are needed (only the shared sw.js) */
+(function(){
+  try{
+    if(!/^https?:$/.test(location.protocol) || window.self !== window.top) return;
+    var SVG = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTciIGZpbGw9IiMyNDU3RjUiLz48cGF0aCBkPSJNMTkgMTFoMTdsMTAgMTB2MzJIMTl6IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTM2IDExbDEwIDEwSDM2eiIgZmlsbD0iI0JGRDBGRiIvPjxyZWN0IHg9IjI0IiB5PSIyOCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjIuOCIgcng9Ii40IiBmaWxsPSIjMjQ1N0Y1Ii8+PHJlY3QgeD0iMjQiIHk9IjM0IiB3aWR0aD0iMTciIGhlaWdodD0iMi44IiByeD0iLjQiIGZpbGw9IiMyNDU3RjUiLz48cmVjdCB4PSIyNCIgeT0iNDAiIHdpZHRoPSIxMSIgaGVpZ2h0PSIyLjgiIHJ4PSIuNCIgZmlsbD0iIzI0NTdGNSIvPjxjaXJjbGUgY3g9IjQ1IiBjeT0iNDUiIHI9IjguNSIgZmlsbD0iIzBGMTQxOSIvPjxwYXRoIGQ9Ik00Ni41IDM4LjhsLTQuNyA2LjZINDVsLTEuNCA1LjggNS02LjhoLTMuM3oiIGZpbGw9IiNmZmYiLz48L3N2Zz4K';
+    var base = location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, '');
+    function draw(size, pad, cb){
+      var i = new Image();
+      i.onload = function(){
+        try{
+          var c = document.createElement('canvas'); c.width = c.height = size; var x = c.getContext('2d');
+          if(pad){ x.fillStyle = '#2457F5'; x.fillRect(0, 0, size, size); var s = size * 0.72, o = (size - s) / 2; x.drawImage(i, o, o, s, s); }
+          else { x.drawImage(i, 0, 0, size, size); }
+          cb(c.toDataURL('image/png'));
+        }catch(e){ cb(null); }
+      };
+      i.onerror = function(){ cb(null); };
+      i.src = SVG;
+    }
+    function build(icons){
+      var m = {name:'PDFly Tools', short_name:'PDFly', description:'Free image, PDF and utility tools that work offline', id:base, start_url:base + 'index.html?source=pwa', scope:base, display:'standalone', orientation:'any', background_color:'#ffffff', theme_color:'#1744CF', categories:['utilities', 'productivity'], icons:icons};
+      var l = document.createElement('link'); l.rel = 'manifest';
+      l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], {type:'application/manifest+json'}));
+      document.head.appendChild(l);
+    }
+    draw(192, false, function(a){ draw(512, false, function(b){ draw(512, true, function(c){
+      var icons = [{src:SVG, sizes:'any', type:'image/svg+xml', purpose:'any'}];
+      if(a) icons.push({src:a, sizes:'192x192', type:'image/png', purpose:'any'});
+      if(b) icons.push({src:b, sizes:'512x512', type:'image/png', purpose:'any'});
+      if(c) icons.push({src:c, sizes:'512x512', type:'image/png', purpose:'maskable'});
+      build(icons);
+    }); }); });
+  }catch(e){}
+})();
+</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PDFly">
@@ -874,7 +908,8 @@ html{font-size:100%}
         <li><a id="openContact">Contact Us</a></li>
         <li><a id="openGuide">User Guide</a></li>
         <li><a id="footShare">Share PDFly</a></li>
-        <li><a id="footKeys">Keyboard shortcuts</a></li></ul></div>
+        <li><a id="footKeys">Keyboard shortcuts</a></li>
+        <li><a id="footOffline">Use offline</a></li></ul></div>
     </div>
     <div class="f-mark" aria-hidden="true">PDFly Tools</div>
     <div class="f-bar">
@@ -1275,6 +1310,7 @@ var PAL_ACTIONS = [
   {n:'Sarkari Jobs', d:'Latest vacancies', i:'briefcase', run:function(){ window.open(SARKARI_URL.replace('#all', '#jobs'), '_blank', 'noopener'); }},
   {n:'Sarkari Admit Card', d:'Hall tickets', i:'idcard', run:function(){ window.open(SARKARI_URL.replace('#all', '#admit'), '_blank', 'noopener'); }},
   {n:'Sarkari Results', d:'Scores and merit lists', i:'calcheck', run:function(){ window.open(SARKARI_URL.replace('#all', '#results'), '_blank', 'noopener'); }},
+  {n:'Save tools for offline', d:'Use every tool without internet', i:'wifi', run:function(){ saveOffline(); }},
   {n:'Reduce motion', d:'Turn animations off or on', i:'bolt', run:function(){ setCalm(!document.documentElement.classList.contains('calm')); }},
   {n:'Share PDFly Tools', d:'Send the link to a friend', i:'send', run:function(){ shareSite(); }},
   {n:'Contact us', d:'Send a message', i:'mail', run:function(){ openModal('contactModal'); }},
@@ -1483,6 +1519,7 @@ state.sort = store.get('pdfly-sort', 'default') === 'az' ? 'az' : 'default';
 $('#sortSel').value = state.sort;
 $('#sortSel').addEventListener('change', function(){ state.sort = this.value; store.set('pdfly-sort', state.sort); skipAnim = true; render(); skipAnim = false; });
 $('#footKeys').addEventListener('click', function(){ openModal('keysModal'); });
+$('#footOffline').addEventListener('click', function(){ saveOffline(); });
 
 
 /* ================= CALM MODE / SUGGEST / UPDATES ================= */
@@ -1499,6 +1536,21 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
   navigator.serviceWorker.addEventListener('controllerchange', function(){
     if(sessionStorage.getItem('pdfly-upd')) return;
     sessionStorage.setItem('pdfly-upd', '1'); toast('Updated to the latest version', 'check', 2600);
+  });
+}
+
+
+/* ---- save every tool page for offline use (the shared sw.js does the caching) ---- */
+function saveOffline(){
+  if(!('serviceWorker' in navigator) || !navigator.serviceWorker.controller){ return toast('Reload the page once, then try again.', 'wifi', 3400); }
+  if(!navigator.onLine){ return toast('Connect to the internet to save the tools.', 'wifi', 3000); }
+  toast('Saving tools for offline use...', 'spinner', 2600);
+  navigator.serviceWorker.controller.postMessage({type:'cache', urls:['index.html'].concat(TOOLS.map(function(t){ return t.s + '.html'; }))});
+}
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('message', function(e){
+    var d = e.data; if(!d || d.type !== 'cached') return;
+    toast('Saved ' + d.ok + ' page' + (d.ok === 1 ? '' : 's') + ' for offline use' + (d.failed ? ' (' + d.failed + ' not found)' : ''), 'check', 3400);
   });
 }
 
